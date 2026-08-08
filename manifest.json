@@ -1,0 +1,8 @@
+{
+  "name": "Beauty & Beast Wellness Calculator",
+  "short_name": "B&B Calculator",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111"
+}

@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Beauty & Beast Wellness Calculator</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --black:#0b0b0b;
+  --obsidian:#111111;
+  --graphite:#242424;
+  --panel:#1a1a1a;
+  --white:#f5f5f5;
+  --muted:#a9a9a9;
+  --gold:#d4af37;
+  --gold2:#f1cf68;
+  --line:#3b3b3b;
+  --danger:#ff8c8c;
+}
+*{box-sizing:border-box}
+html{background:var(--black)}
+body{
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(circle at 50% -10%,#303030 0,#151515 33%,#090909 70%);
+  color:var(--white);
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif
+}
+.app{max-width:700px;margin:auto;padding:18px 14px 44px}
+.brand{text-align:center;padding:4px 0 12px}
+.brand img{
+  width:92px;height:92px;object-fit:cover;border-radius:24px;
+  filter:drop-shadow(0 0 16px rgba(212,175,55,.16))
+}
+.brand h1{font-size:24px;margin:6px 0 0;letter-spacing:.6px}
+.brand h1 span{color:var(--gold)}
+.brand p{margin:5px 0 0;color:#aaa;font-size:12px;letter-spacing:1.4px;text-transform:uppercase}
+
+.card{
+  background:linear-gradient(180deg,rgba(39,39,39,.98),rgba(24,24,24,.98));
+  border:1px solid var(--line);border-radius:18px;padding:15px;margin:10px 0;
+  box-shadow:0 10px 26px rgba(0,0,0,.25)
+}
+.title{
+  color:var(--gold2);font-weight:900;text-transform:uppercase;letter-spacing:.9px;
+  font-size:12px;margin-bottom:11px
+}
+.step{display:inline-block;min-width:22px}
+.toggle{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0e0e0e;
+  border:1px solid #303030;border-radius:14px;padding:5px
+}
+.toggle button{
+  border:0;border-radius:10px;background:transparent;color:#999;padding:12px 8px;
+  font-size:14px;font-weight:900
+}
+.toggle button.active{
+  color:#111;background:linear-gradient(180deg,#f0cf68,#c69a22);
+  box-shadow:0 5px 14px rgba(212,175,55,.16)
+}
+.field{margin:11px 0}
+label{
+  display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;
+  font-size:12px;font-weight:800;color:#ddd
+}
+label small{color:#888;font-weight:600}
+input,select{
+  width:100%;border:1px solid #474747;border-radius:13px;background:#0f0f0f;color:#fff;
+  padding:13px 12px;font-size:17px;outline:none
+}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.12)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.compound-row{
+  display:grid;grid-template-columns:1.3fr .75fr auto;gap:7px;align-items:end;margin:8px 0
+}
+.compound-row input{font-size:15px}
+.remove{
+  border:1px solid #444;background:#111;color:#ccc;border-radius:11px;
+  height:46px;width:44px;font-size:20px
+}
+.add{
+  width:100%;border:1px dashed #705d20;background:rgba(212,175,55,.06);color:var(--gold2);
+  border-radius:12px;padding:11px;font-weight:900;margin-top:5px
+}
+.calculate{
+  width:100%;border:0;border-radius:14px;padding:15px;margin-top:4px;
+  font-size:17px;font-weight:950;color:#111;
+  background:linear-gradient(180deg,#f2d36d,#c99a1f);
+  box-shadow:0 8px 20px rgba(212,175,55,.16)
+}
+.calculate:active{transform:translateY(1px)}
+.error{
+  display:none;margin-top:10px;padding:10px 11px;border-radius:11px;
+  color:#ffd8d8;background:#401d1d;border:1px solid #6f3333;font-size:13px
+}
+.result{
+  text-align:center;background:#0e0e0e;border:1px solid #3d3d3d;border-radius:16px;
+  padding:17px 10px
+}
+.result .number{font-size:56px;line-height:1;font-weight:950;color:var(--gold2)}
+.result .caption{margin-top:6px;color:#c8c8c8;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.metric{background:#0f0f0f;border:1px solid #383838;border-radius:13px;padding:11px}
+.metric span{
+  display:block;color:#888;text-transform:uppercase;letter-spacing:.55px;font-size:10px
+}
+.metric b{display:block;margin-top:5px;font-size:16px}
+.breakdown{margin-top:14px}
+.breakdown-title{font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:.7px;font-weight:800}
+.item{
+  display:flex;justify-content:space-between;gap:10px;padding:10px 1px;
+  border-bottom:1px solid #333;font-size:14px
+}
+.item:last-child{border-bottom:0}
+.item strong{color:var(--gold2)}
+.math-btn{
+  width:100%;margin-top:10px;border:1px solid #464646;border-radius:12px;padding:11px;
+  background:#121212;color:#ddd;font-weight:850
+}
+.math{
+  display:none;background:#0b0b0b;border:1px solid #363636;border-radius:12px;
+  padding:12px;margin-top:9px;font-size:12px;line-height:1.55;color:#d1d1d1
+}
+.note{
+  margin:13px 2px 0;color:#7f7f7f;font-size:10.5px;line-height:1.4;text-align:center
+}
+.hidden{display:none!important}
+.quick{
+  display:flex;gap:7px;flex-wrap:wrap;margin-top:7px
+}
+.quick button{
+  border:1px solid #3f3f3f;background:#111;color:#ccc;border-radius:999px;
+  padding:7px 10px;font-size:12px;font-weight:750
+}
+.quick button:active{border-color:var(--gold)}
+.reset{
+  width:100%;border:0;background:transparent;color:#777;padding:10px;margin-top:2px;
+  font-size:12px;text-decoration:underline
+}
+@media(max-width:520px){
+  .row{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  .brand h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="brand">
+    <img src="crowned-lion.png" alt="Crowned lion logo">
+    <h1>BEAUTY <span>&</span> BEAST</h1>
+    <p>Wellness calculator</p>
+  </header>
+
+  <section class="card">
+    <div class="title"><span class="step">1</span> Vial type</div>
+    <div class="toggle">
+      <button id="singleBtn" class="active" type="button">Single</button>
+      <button id="blendBtn" type="button">Blend</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="title"><span class="step">2</span> Vial contents</div>
+
+    <div id="singleFields">
+      <div class="field">
+        <label>Compound name <small>optional</small></label>
+        <input id="singleName" autocomplete="off" placeholder="Example: Tesamorelin">
+      </div>
+      <div class="field">
+        <label>Vial amount <small>mg</small></label>
+        <input id="singleMg" type="number" inputmode="decimal" min="0" step="any" placeholder="10">
+      </div>
+    </div>
+
+    <div id="blendFields" class="hidden">
+      <div id="compoundList"></div>
+      <button class="add" id="addCompound" type="button">+ Add another compound</button>
+
+      <div class="field">
+        <label>Calculate dose from</label>
+        <select id="doseBasis">
+          <option value="total">Total blend</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="title"><span class="step">3</span> BAC water</div>
+    <div class="field">
+      <label>Water added <small>mL</small></label>
+      <input id="waterMl" type="number" inputmode="decimal" min="0" step="any" placeholder="2">
+      <div class="quick">
+        <button type="button" data-water="1">1 mL</button>
+        <button type="button" data-water="2">2 mL</button>
+        <button type="button" data-water="3">3 mL</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Syringe</label>
+      <select id="syringe">
+        <option value="100">U-100 · 1.0 mL · 100 units</option>
+        <option value="50">U-100 · 0.5 mL · 50 units</option>
+        <option value="30">U-100 · 0.3 mL · 30 units</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="title"><span class="step">4</span> Desired amount</div>
+    <div class="row">
+      <div class="field">
+        <label>Amount</label>
+        <input id="doseVal" type="number" inputmode="decimal" min="0" step="any" placeholder="250">
+      </div>
+      <div class="field">
+        <label>Unit</label>
+        <select id="doseUnit">
+          <option value="mcg">mcg</option>
+          <option value="mg">mg</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="calculate" id="calculate" type="button">CALCULATE</button>
+    <div id="error" class="error"></div>
+  </section>
+
+  <section id="results" class="card hidden">
+    <div class="title">Result</div>
+
+    <div class="result">
+      <div id="unitsDraw" class="number">—</div>
+      <div class="caption">units to draw on your U-100 syringe</div>
+    </div>
+
+    <div class="grid">
+      <div class="metric"><span>Volume</span><b id="volumeMl">—</b></div>
+      <div class="metric"><span>Doses in vial</span><b id="dosesPerVial">—</b></div>
+      <div class="metric"><span>Total concentration</span><b id="concentration">—</b></div>
+      <div class="metric"><span>Syringe capacity</span><b id="syringeCap">—</b></div>
+    </div>
+
+    <div id="blendBreakdownWrap" class="breakdown hidden">
+      <div class="breakdown-title">This draw contains</div>
+      <div id="blendBreakdown"></div>
+    </div>
+
+    <button class="math-btn" id="showMath" type="button">Show my math</button>
+    <div id="mathBox" class="math"></div>
+
+    <p class="note">Arithmetic calculator only. It does not recommend a dose or protocol.</p>
+  </section>
+
+  <button class="reset" id="reset" type="button">Clear calculator</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let mode = 'single';
+let compounds = [
+  {name:'Compound 1',mg:''},
+  {name:'Compound 2',mg:''}
+];
+
+function fmt(n,d=3){
+  if(!Number.isFinite(n)) return '—';
+  return Number(n.toFixed(d)).toLocaleString(undefined,{maximumFractionDigits:d});
+}
+function safe(s){
+  return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+}
+function toMcg(v,u){ return u==='mg' ? v*1000 : v; }
+function prettyDose(mcg){
+  return mcg>=1000 ? fmt(mcg/1000,4)+' mg' : fmt(mcg,2)+' mcg';
+}
+function showErr(msg){
+  $('error').textContent=msg;
+  $('error').style.display='block';
+  $('results').classList.add('hidden');
+}
+function clearErr(){ $('error').style.display='none'; }
+
+function setMode(next){
+  mode=next;
+  $('singleBtn').classList.toggle('active',mode==='single');
+  $('blendBtn').classList.toggle('active',mode==='blend');
+  $('singleFields').classList.toggle('hidden',mode!=='single');
+  $('blendFields').classList.toggle('hidden',mode!=='blend');
+  $('results').classList.add('hidden');
+  clearErr();
+}
+$('singleBtn').onclick=()=>setMode('single');
+$('blendBtn').onclick=()=>setMode('blend');
+
+function renderCompounds(){
+  const list=$('compoundList');
+  list.innerHTML='';
+  compounds.forEach((c,i)=>{
+    const row=document.createElement('div');
+    row.className='compound-row';
+    row.innerHTML=`
+      <div>
+        <label>Compound ${i+1}</label>
+        <input data-name="${i}" autocomplete="off" value="${safe(c.name)}" placeholder="Name">
+      </div>
+      <div>
+        <label>Amount <small>mg</small></label>
+        <input data-mg="${i}" type="number" inputmode="decimal" min="0" step="any" value="${safe(c.mg)}" placeholder="10">
+      </div>
+      <button class="remove" data-remove="${i}" type="button" aria-label="Remove compound">×</button>`;
+    list.appendChild(row);
+  });
+
+  list.querySelectorAll('[data-name]').forEach(el=>{
+    el.oninput=e=>{
+      compounds[+e.target.dataset.name].name=e.target.value;
+      updateBasis();
+    }
+  });
+  list.querySelectorAll('[data-mg]').forEach(el=>{
+    el.oninput=e=>compounds[+e.target.dataset.mg].mg=e.target.value;
+  });
+  list.querySelectorAll('[data-remove]').forEach(el=>{
+    el.onclick=e=>{
+      if(compounds.length<=2) return;
+      compounds.splice(+e.currentTarget.dataset.remove,1);
+      renderCompounds();
+    }
+  });
+  updateBasis();
+}
+function updateBasis(){
+  const sel=$('doseBasis');
+  const old=sel.value;
+  sel.innerHTML='<option value="total">Total blend</option>';
+  compounds.forEach((c,i)=>{
+    const o=document.createElement('option');
+    o.value='c'+i;
+    o.textContent=(c.name||`Compound ${i+1}`).trim() || `Compound ${i+1}`;
+    sel.appendChild(o);
+  });
+  if([...sel.options].some(o=>o.value===old)) sel.value=old;
+}
+$('addCompound').onclick=()=>{
+  compounds.push({name:`Compound ${compounds.length+1}`,mg:''});
+  renderCompounds();
+};
+renderCompounds();
+
+document.querySelectorAll('[data-water]').forEach(btn=>{
+  btn.onclick=()=>{$('waterMl').value=btn.dataset.water;}
+});
+
+$('calculate').onclick=()=>{
+  clearErr();
+
+  const water=Number($('waterMl').value);
+  const doseInput=Number($('doseVal').value);
+  const syringeCapacity=Number($('syringe').value);
+  const doseMcg=toMcg(doseInput,$('doseUnit').value);
+
+  if(!(water>0)) return showErr('Enter the BAC water amount.');
+  if(!(doseInput>0)) return showErr('Enter the desired amount.');
+
+  let totalMg=0, basisMg=0, basisName='', values=[];
+
+  if(mode==='single'){
+    const mg=Number($('singleMg').value);
+    if(!(mg>0)) return showErr('Enter the vial amount.');
+    const nm=$('singleName').value.trim() || 'Compound';
+    totalMg=basisMg=mg;
+    basisName=nm;
+    values=[{name:nm,mg}];
+  } else {
+    values=compounds.map((c,i)=>({
+      name:(c.name||`Compound ${i+1}`).trim() || `Compound ${i+1}`,
+      mg:Number(c.mg)
+    }));
+    if(values.length<2 || values.some(x=>!(x.mg>0))){
+      return showErr('Enter the mg amount for every compound in the blend.');
+    }
+    totalMg=values.reduce((s,x)=>s+x.mg,0);
+    const basis=$('doseBasis').value;
+    if(basis==='total'){
+      basisMg=totalMg;
+      basisName='Total blend';
+    } else {
+      const idx=Number(basis.slice(1));
+      basisMg=values[idx].mg;
+      basisName=values[idx].name;
+    }
+  }
+
+  const basisConcMcgMl=(basisMg*1000)/water;
+  const volumeMl=doseMcg/basisConcMcgMl;
+  const drawUnits=volumeMl*100; // U-100 = 100 units per mL
+
+  if(drawUnits<=0 || !Number.isFinite(drawUnits)){
+    return showErr('Check the values entered.');
+  }
+  if(drawUnits>syringeCapacity+1e-10){
+    return showErr(`Result is ${fmt(drawUnits,2)} units, which is more than the selected ${syringeCapacity}-unit syringe can hold.`);
+  }
+
+  const totalConcMgMl=totalMg/water;
+  const fractionOfVial=volumeMl/water;
+  const dosesPerVial=1/fractionOfVial;
+
+  $('unitsDraw').textContent=fmt(drawUnits,2);
+  $('volumeMl').textContent=fmt(volumeMl,4)+' mL';
+  $('dosesPerVial').textContent=fmt(dosesPerVial,1);
+  $('concentration').textContent=fmt(totalConcMgMl,3)+' mg/mL';
+  $('syringeCap').textContent=syringeCapacity+' units';
+
+  if(mode==='blend'){
+    const box=$('blendBreakdown');
+    box.innerHTML='';
+    values.forEach(x=>{
+      const amountMcg=x.mg*1000*fractionOfVial;
+      const div=document.createElement('div');
+      div.className='item';
+      div.innerHTML=`<span>${safe(x.name)}</span><strong>${prettyDose(amountMcg)}</strong>`;
+      box.appendChild(div);
+    });
+    $('blendBreakdownWrap').classList.remove('hidden');
+  } else {
+    $('blendBreakdownWrap').classList.add('hidden');
+  }
+
+  $('mathBox').innerHTML=
+    `<b>${safe(basisName)} concentration</b><br>`+
+    `${fmt(basisMg,4)} mg × 1000 ÷ ${fmt(water,4)} mL = ${fmt(basisConcMcgMl,3)} mcg/mL<br><br>`+
+    `<b>Volume needed</b><br>`+
+    `${fmt(doseMcg,3)} mcg ÷ ${fmt(basisConcMcgMl,3)} mcg/mL = ${fmt(volumeMl,5)} mL<br><br>`+
+    `<b>U-100 conversion</b><br>`+
+    `${fmt(volumeMl,5)} mL × 100 units/mL = ${fmt(drawUnits,2)} units`;
+
+  $('results').classList.remove('hidden');
+  $('results').scrollIntoView({behavior:'smooth',block:'start'});
+};
+
+$('showMath').onclick=()=>{
+  const b=$('mathBox');
+  const open=b.style.display==='block';
+  b.style.display=open?'none':'block';
+  $('showMath').textContent=open?'Show my math':'Hide my math';
+};
+
+$('reset').onclick=()=>{
+  setMode('single');
+  $('singleName').value='';
+  $('singleMg').value='';
+  $('waterMl').value='';
+  $('doseVal').value='';
+  $('doseUnit').value='mcg';
+  $('syringe').value='100';
+  compounds=[
+    {name:'Compound 1',mg:''},
+    {name:'Compound 2',mg:''}
+  ];
+  renderCompounds();
+  $('results').classList.add('hidden');
+  $('mathBox').style.display='none';
+  $('showMath').textContent='Show my math';
+  clearErr();
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
