@@ -10,6 +10,7 @@ const assets = new Map([
   ['index.html', ['index.html', 'text/html']],
   ['manifest.json', ['manifest.json', 'application/manifest+json']],
   ['crowned-lion.png', ['crowned-lion.png', 'image/png']],
+  ['tangobravo-wordmark.webp', ['tangobravo-wordmark.webp', 'image/webp']],
   ['sw.js', ['sw.js', 'text/javascript']],
 ]);
 const root = resolve(__dirname, '..');
@@ -43,8 +44,11 @@ async function main() {
         page.on('pageerror', error => crashes.push(error.message));
         const el = id => page.locator('#' + id);
         await page.goto(url);
-        const logo = page.locator('.brand img');
+        const logo = page.locator('.brand-edition img');
         await logo.evaluate(img => img.decode());
+        const wordmark = page.getByAltText('TangoBravo', {exact:true});
+        await wordmark.evaluate(img => img.decode());
+        assert.equal(await wordmark.isVisible(), true);
         assert.match(await logo.evaluate(img => getComputedStyle(img).filter), /grayscale\(1\)/);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
         assert.equal(await page.locator('.brand h1').evaluate(heading => heading.scrollWidth <= heading.clientWidth + 1), true);
@@ -73,6 +77,7 @@ async function main() {
         await context.setOffline(true);
         await page.reload();
         await logo.evaluate(img => img.decode());
+        await wordmark.evaluate(img => img.decode());
         assert.match(await page.title(), /Calculator 2\.0/);
         await el('blendBtn').click();
         assert.equal(await el('blendFields').isVisible(), true);
