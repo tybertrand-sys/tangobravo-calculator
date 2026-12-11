@@ -348,6 +348,15 @@ input:focus,select:focus{border-color:#7edeff;box-shadow:0 0 0 3px #36aeff40}
 .metric span{color:#b5cbdc}
 .reset{color:#c7dce9}
 @media(forced-colors:active){.step{clip-path:none;border:1px solid ButtonText}}
+/* Keep the electric-blue highlights for the header, primary action and results. */
+.card:not(#results){
+  border-color:#405b70;
+  background:linear-gradient(115deg,#1b2b3a 0,#17232f 24%,#141c25 58%,#11161d 100%);
+  box-shadow:inset 0 1px 0 #ffffff1c,inset 1px 0 0 #6acaff1a,0 5px 15px #0006;
+}
+.card:not(#results)::before{
+  background:linear-gradient(90deg,transparent,#c3ecff55 26%,#69a8cc80 47%,#c3ecff42 67%,transparent);
+}
 </style>
 </head>
 <body>
