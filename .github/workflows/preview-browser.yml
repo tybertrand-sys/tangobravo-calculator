@@ -24,3 +24,9 @@ jobs:
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: node tests/preview-browser.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tangobravo-phone-preview
+          path: tangobravo-phone-preview.png
+          retention-days: 5
+          if-no-files-found: error

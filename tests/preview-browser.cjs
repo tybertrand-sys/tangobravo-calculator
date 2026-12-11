@@ -77,6 +77,11 @@ async function main() {
         await el('blendBtn').click();
         assert.equal(await el('blendFields').isVisible(), true);
         assert.deepEqual(crashes, []);
+        if (width === 412) {
+          await el('reset').click();
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.screenshot({ path: 'tangobravo-phone-preview.png', fullPage: true });
+        }
         console.log(width + 'px: layout, keyboard, blend behavior and offline reload passed');
       } finally {
         await context.close();
