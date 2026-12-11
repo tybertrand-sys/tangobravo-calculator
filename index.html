@@ -357,45 +357,41 @@ input:focus,select:focus{border-color:#7edeff;box-shadow:0 0 0 3px #36aeff40}
 .card:not(#results)::before{
   background:linear-gradient(90deg,transparent,#c3ecff55 26%,#69a8cc80 47%,#c3ecff42 67%,transparent);
 }
-/* Affiliate disclosure and link stay separate from calculator controls. */
+/* Approved crest artwork, kept full-width and uncropped. */
+.brand.brand-crest{background:#000;padding:5px 5px 8px}
+.brand.brand-crest h1{margin:0 auto}
+.brand.brand-crest .calculator-crest{
+  display:block;width:100%;height:auto;max-width:100%;aspect-ratio:3/2;filter:none;
+}
+.brand.brand-crest .motto{position:relative;margin:2px 4px 4px}
+/* Larger affiliate button, separate from Calculate and its results. */
 .affiliate{
-  margin:14px auto 10px;padding:12px 10px 0;border-top:1px solid #354e63;
-  text-align:center;color:#b8cddd;font-size:13px;line-height:1.45;
+  margin:15px auto 0;padding:12px;border:1px solid #3b5f7c;border-radius:9px;
+  background:linear-gradient(150deg,#152c42,#0d151f 72%);
+  text-align:center;color:#c1d6e6;font-size:13px;line-height:1.45;
 }
-.affiliate p{margin:0}
+.affiliate p{margin:7px 0 0}
 .affiliate a{
-  display:inline-flex;align-items:center;min-height:44px;padding:0 12px;
-  color:#a6dcff;font-weight:750;text-underline-offset:3px;
+  display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px 12px;
+  min-height:54px;padding:10px 12px;border:1px solid #b6d9ec;border-radius:7px;
+  background:linear-gradient(180deg,#175786,#0b3662 52%,#0e5388);
+  box-shadow:0 0 13px #24a9fb4a,inset 0 1px 0 #e2f8ff66;
+  color:#fff;font-size:17px;font-weight:850;line-height:1.2;text-decoration:none;
 }
-.affiliate a:hover{color:#e8f6ff}
-.affiliate a:focus-visible{outline:2px solid #83cdff;outline-offset:2px;border-radius:4px}
+.affiliate a:hover{background:linear-gradient(180deg,#1a6698,#0c4370 52%,#12639e)}
+.affiliate a:focus-visible{outline:2px solid #a6e4ff;outline-offset:3px}
+.affiliate-code{
+  padding:4px 7px;border:1px solid #94c7e9;border-radius:4px;
+  background:#071d32;color:#ddf3ff;font-size:12px;font-weight:800;letter-spacing:.075em;
+}
+@media(forced-colors:active){.affiliate a{border-color:LinkText;color:LinkText}}
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="brand">
-    <svg viewBox="0 0 600 42" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="pinstripe">
-  <g fill="none" stroke-linecap="round">
-    <path class="pin-silver" d="M7 29C38 5 100 2 155 13C218 26 242 40 277 23M593 29C562 5 500 2 445 13C382 26 358 40 323 23M53 23C108 9 133 14 186 24M547 23C492 9 467 14 414 24"/>
-    <path class="pin-blue" d="M22 36C83 11 119 18 174 29C217 38 245 36 282 19M578 36C517 11 481 18 426 29C383 38 355 36 318 19"/>
-    <path class="pin-diamond" d="M300 3l6 13 13 5-13 5-6 13-6-13-13-5 13-5z"/>
-  </g>
-</svg>
-    <div class="brand-copy">
-      <h1><img class="brand-wordmark" src="tangobravo-wordmark.webp" alt="TangoBravo"></h1>
-      <div class="brand-edition">
-        <img src="crowned-lion.png" alt="Crowned lion logo">
-        <p class="edition">Calculator 2.0</p>
-      </div>
-      <p class="motto">Unbroken. Unbowed. Undefeated.</p>
-    </div>
-    <svg viewBox="0 0 600 42" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="pinstripe">
-  <g fill="none" stroke-linecap="round">
-    <path class="pin-silver" d="M7 29C38 5 100 2 155 13C218 26 242 40 277 23M593 29C562 5 500 2 445 13C382 26 358 40 323 23M53 23C108 9 133 14 186 24M547 23C492 9 467 14 414 24"/>
-    <path class="pin-blue" d="M22 36C83 11 119 18 174 29C217 38 245 36 282 19M578 36C517 11 481 18 426 29C383 38 355 36 318 19"/>
-    <path class="pin-diamond" d="M300 3l6 13 13 5-13 5-6 13-6-13-13-5 13-5z"/>
-  </g>
-</svg>
+  <header class="brand brand-crest">
+    <h1><img class="calculator-crest" src="tangobravo-calculator-crest.webp" width="1056" height="704" alt="TangoBravo Calculator 2.0: chrome lettering and a blue-eyed crowned lion" fetchpriority="high"></h1>
+    <p class="motto">Unbroken. Unbowed. Undefeated.</p>
   </header>
 
   <section class="card">
@@ -503,8 +499,10 @@ input:focus,select:focus{border-color:#7edeff;box-shadow:0 0 0 3px #36aeff40}
 
   <button class="reset" id="reset" type="button">Clear calculator</button>
   <footer class="affiliate">
+    <a href="https://lmrxlabs.com/?coupon=TANGOBRAVO" rel="sponsored" aria-describedby="affiliate-disclosure">
+      <span>Visit LMRX Labs</span><span class="affiliate-code">Code: TANGOBRAVO</span>
+    </a>
     <p id="affiliate-disclosure">I may earn a commission if you buy through this link.</p>
-    <a href="https://lmrxlabs.com/?coupon=TANGOBRAVO" rel="sponsored" aria-describedby="affiliate-disclosure">Visit LMRX Labs</a>
   </footer>
 </div>
 

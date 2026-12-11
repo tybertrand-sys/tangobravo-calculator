@@ -10,7 +10,7 @@ const assets = new Map([
   ['index.html', ['index.html', 'text/html']],
   ['manifest.json', ['manifest.json', 'application/manifest+json']],
   ['crowned-lion.png', ['crowned-lion.png', 'image/png']],
-  ['tangobravo-wordmark.webp', ['tangobravo-wordmark.webp', 'image/webp']],
+  ['tangobravo-calculator-crest.webp', ['tangobravo-calculator-crest.webp', 'image/webp']],
   ['sw.js', ['sw.js', 'text/javascript']],
 ]);
 const root = resolve(__dirname, '..');
@@ -44,21 +44,19 @@ async function main() {
         page.on('pageerror', error => crashes.push(error.message));
         const el = id => page.locator('#' + id);
         await page.goto(url);
-        const logo = page.locator('.brand-edition img');
-        await logo.evaluate(img => img.decode());
-        const wordmark = page.getByAltText('TangoBravo', {exact:true});
-        await wordmark.evaluate(img => img.decode());
-        assert.equal(await wordmark.isVisible(), true);
-        assert.match(await logo.evaluate(img => getComputedStyle(img).filter), /grayscale\(1\)/);
+        const crest = page.getByAltText('TangoBravo Calculator 2.0: chrome lettering and a blue-eyed crowned lion', {exact:true});
+        await crest.evaluate(img => img.decode());
+        assert.equal(await crest.isVisible(), true);
+        assert.deepEqual(await crest.evaluate(img => [img.naturalWidth, img.naturalHeight, getComputedStyle(img).filter]), [1056, 704, 'none']);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-        assert.equal(await page.locator('.brand h1').evaluate(heading => heading.scrollWidth <= heading.clientWidth + 1), true);
-        assert.equal(await page.locator('.brand .pinstripe').count(), 2);
-        const affiliate = page.getByRole('link', {name:'Visit LMRX Labs', exact:true});
+        assert.equal(await crest.evaluate(img => Math.abs(img.clientWidth / img.clientHeight - 1.5) < 0.02), true);
+        const affiliate = page.getByRole('link', {name:/Visit LMRX Labs.*TANGOBRAVO/});
         assert.equal(await affiliate.getAttribute('href'), 'https://lmrxlabs.com/?coupon=TANGOBRAVO');
         assert.equal(await affiliate.getAttribute('rel'), 'sponsored');
         assert.equal(await affiliate.getAttribute('aria-describedby'), 'affiliate-disclosure');
         assert.match(await page.locator('#affiliate-disclosure').textContent(), /may earn a commission/);
         assert.equal(await affiliate.isVisible(), true);
+        assert.equal(await affiliate.evaluate(link => link.getBoundingClientRect().height >= 54), true);
         await page.keyboard.press('Tab');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'singleBtn');
         await el('calculate').click();
@@ -82,8 +80,7 @@ async function main() {
         await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, {timeout: 15000});
         await context.setOffline(true);
         await page.reload();
-        await logo.evaluate(img => img.decode());
-        await wordmark.evaluate(img => img.decode());
+        await crest.evaluate(img => img.decode());
         assert.match(await page.title(), /Calculator 2\.0/);
         await el('blendBtn').click();
         assert.equal(await el('blendFields').isVisible(), true);
