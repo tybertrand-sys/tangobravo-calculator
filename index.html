@@ -145,7 +145,16 @@ input:focus,select:focus{border-color:var(--silver);box-shadow:0 0 0 3px rgba(19
   .metric{min-width:0;overflow-wrap:anywhere}
   .brand h1{font-size:22px}
 }
-.brand h1{font-family:Georgia,serif;font-weight:900;letter-spacing:3px;color:#e5e5e5;text-shadow:0 2px 2px #000}.brand img{object-fit:contain;border-radius:0; width:112px;height:112px}.card{border-radius:12px}.note{color:#b0b0b0}
+.brand h1{font-family:Georgia,serif;font-weight:900;letter-spacing:clamp(1px,1vw,3px);color:#e5e5e5;text-shadow:0 2px 2px #000}
+.brand img{object-fit:contain;border-radius:0;width:112px;height:112px;filter:grayscale(1) drop-shadow(0 0 12px rgba(192,192,192,.20))}
+.card{border-radius:12px}.note,.reset{color:#b0b0b0}
+.metric span,label small{color:#aaa}
+.row,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.compound-row{grid-template-columns:minmax(0,1.3fr) minmax(0,.75fr) auto}
+.metric,.item span,.result .number,.math{min-width:0;overflow-wrap:anywhere}
+.result .number{font-size:clamp(32px,10vw,56px);font-variant-numeric:tabular-nums}
+.remove:disabled{opacity:.45;cursor:default}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 button{cursor:pointer;min-height:44px}button:focus-visible{outline:2px solid #eee;outline-offset:3px}.quick button{min-height:44px}.brand p{line-height:1.5}
 </style>
 </head>
@@ -160,8 +169,8 @@ button{cursor:pointer;min-height:44px}button:focus-visible{outline:2px solid #ee
   <section class="card">
     <div class="title"><span class="step">1</span> Vial type</div>
     <div class="toggle">
-      <button id="singleBtn" class="active" type="button">Single</button>
-      <button id="blendBtn" type="button">Blend</button>
+      <button id="singleBtn" aria-pressed="true" class="active" type="button">Single</button>
+      <button id="blendBtn" aria-pressed="false" type="button">Blend</button>
     </div>
   </section>
 
@@ -170,11 +179,11 @@ button{cursor:pointer;min-height:44px}button:focus-visible{outline:2px solid #ee
 
     <div id="singleFields">
       <div class="field">
-        <label>Compound name <small>optional</small></label>
+        <label for="singleName">Compound name <small>optional</small></label>
         <input id="singleName" autocomplete="off" placeholder="Example: Tesamorelin">
       </div>
       <div class="field">
-        <label>Vial amount <small>mg</small></label>
+        <label for="singleMg">Vial amount <small>mg</small></label>
         <input id="singleMg" type="number" inputmode="decimal" min="0" step="any" placeholder="10">
       </div>
     </div>
@@ -184,7 +193,7 @@ button{cursor:pointer;min-height:44px}button:focus-visible{outline:2px solid #ee
       <button class="add" id="addCompound" type="button">+ Add another compound</button>
 
       <div class="field">
-        <label>Calculate dose from</label>
+        <label for="doseBasis">Calculate dose from</label>
         <select id="doseBasis">
           <option value="total">Total blend</option>
         </select>
@@ -195,7 +204,7 @@ button{cursor:pointer;min-height:44px}button:focus-visible{outline:2px solid #ee
   <section class="card">
     <div class="title"><span class="step">3</span> BAC water</div>
     <div class="field">
-      <label>Water added <small>mL</small></label>
+      <label for="waterMl">Water added <small>mL</small></label>
       <input id="waterMl" type="number" inputmode="decimal" min="0" step="any" placeholder="2">
       <div class="quick">
         <button type="button" data-water="1">1 mL</button>
@@ -205,7 +214,7 @@ button{cursor:pointer;min-height:44px}button:focus-visible{outline:2px solid #ee
     </div>
 
     <div class="field">
-      <label>Syringe</label>
+      <label for="syringe">Syringe</label>
       <select id="syringe">
         <option value="100">U-100 · 1.0 mL · 100 units</option>
         <option value="50">U-100 · 0.5 mL · 50 units</option>
@@ -218,11 +227,11 @@ button{cursor:pointer;min-height:44px}button:focus-visible{outline:2px solid #ee
     <div class="title"><span class="step">4</span> Desired amount</div>
     <div class="row">
       <div class="field">
-        <label>Amount</label>
+        <label for="doseVal">Amount</label>
         <input id="doseVal" type="number" inputmode="decimal" min="0" step="any" placeholder="250">
       </div>
       <div class="field">
-        <label>Unit</label>
+        <label for="doseUnit">Unit</label>
         <select id="doseUnit">
           <option value="mcg">mcg</option>
           <option value="mg">mg</option>
@@ -254,7 +263,7 @@ button{cursor:pointer;min-height:44px}button:focus-visible{outline:2px solid #ee
       <div id="blendBreakdown"></div>
     </div>
 
-    <button class="math-btn" id="showMath" type="button">Show my math</button>
+    <button class="math-btn" id="showMath" aria-controls="mathBox" aria-expanded="false" type="button">Show my math</button>
     <div id="mathBox" class="math"></div>
 
     <p class="note">Arithmetic calculator only. It does not recommend a dose or protocol.</p>
@@ -294,6 +303,8 @@ function setMode(next){
   mode=next;
   $('singleBtn').classList.toggle('active',mode==='single');
   $('blendBtn').classList.toggle('active',mode==='blend');
+  $('singleBtn').setAttribute('aria-pressed',String(mode==='single'));
+  $('blendBtn').setAttribute('aria-pressed',String(mode==='blend'));
   $('singleFields').classList.toggle('hidden',mode!=='single');
   $('blendFields').classList.toggle('hidden',mode!=='blend');
   $('results').classList.add('hidden');
@@ -310,14 +321,14 @@ function renderCompounds(){
     row.className='compound-row';
     row.innerHTML=`
       <div>
-        <label>Compound ${i+1}</label>
-        <input data-name="${i}" autocomplete="off" value="${safe(c.name)}" placeholder="Name">
+        <label for="compound-name-${i}">Compound ${i+1}</label>
+        <input id="compound-name-${i}" data-name="${i}" autocomplete="off" value="${safe(c.name)}" placeholder="Name">
       </div>
       <div>
-        <label>Amount <small>mg</small></label>
-        <input data-mg="${i}" type="number" inputmode="decimal" min="0" step="any" value="${safe(c.mg)}" placeholder="10">
+        <label for="compound-mg-${i}">Amount <small>mg</small></label>
+        <input id="compound-mg-${i}" data-mg="${i}" type="number" inputmode="decimal" min="0" step="any" value="${safe(c.mg)}" placeholder="10">
       </div>
-      <button class="remove" data-remove="${i}" type="button" aria-label="Remove compound">×</button>`;
+      <button class="remove" data-remove="${i}" type="button" aria-label="Remove compound ${i+1}" ${compounds.length<=2 ? 'disabled' : ''}>×</button>`;
     list.appendChild(row);
   });
 
@@ -333,8 +344,14 @@ function renderCompounds(){
   list.querySelectorAll('[data-remove]').forEach(el=>{
     el.onclick=e=>{
       if(compounds.length<=2) return;
-      compounds.splice(+e.currentTarget.dataset.remove,1);
+      const removed = Number(e.currentTarget.dataset.remove);
+      const basis = $('doseBasis').value;
+      compounds.splice(removed,1);
       renderCompounds();
+      if(basis !== 'total'){
+        const index = basis ? Number(basis.slice(1)) : -1;
+        $('doseBasis').value = index === -1 || index === removed ? '' : 'c'+(index>removed ? index-1 : index);
+      }
     }
   });
   updateBasis();
@@ -342,7 +359,7 @@ function renderCompounds(){
 function updateBasis(){
   const sel=$('doseBasis');
   const old=sel.value;
-  sel.innerHTML='<option value="total">Total blend</option>';
+  sel.innerHTML='<option value="" disabled>Choose a basis</option><option value="total">Total blend</option>';
   compounds.forEach((c,i)=>{
     const o=document.createElement('option');
     o.value='c'+i;
@@ -391,6 +408,7 @@ $('calculate').onclick=()=>{
     }
     totalMg=values.reduce((s,x)=>s+x.mg,0);
     const basis=$('doseBasis').value;
+    if(!basis) return showErr('Choose which blend amount to use.');
     if(basis==='total'){
       basisMg=totalMg;
       basisName='Total blend';
@@ -447,13 +465,14 @@ $('calculate').onclick=()=>{
     `${fmt(volumeMl,5)} mL × 100 units/mL = ${fmt(drawUnits,2)} units`;
 
   $('results').classList.remove('hidden');
-  $('results').scrollIntoView({behavior:'smooth',block:'start'});
+  $('results').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
 };
 
 $('showMath').onclick=()=>{
   const b=$('mathBox');
   const open=b.style.display==='block';
   b.style.display=open?'none':'block';
+  $('showMath').setAttribute('aria-expanded',String(!open));
   $('showMath').textContent=open?'Show my math':'Hide my math';
 };
 
@@ -470,11 +489,13 @@ $('reset').onclick=()=>{
     {name:'Compound 2',mg:''}
   ];
   renderCompounds();
+  $('doseBasis').value='total';
   $('results').classList.add('hidden');
   $('mathBox').style.display='none';
+  $('showMath').setAttribute('aria-expanded','false');
   $('showMath').textContent='Show my math';
   clearErr();
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 };
 
 // Hide outdated results whenever inputs change.
@@ -482,7 +503,7 @@ function invalidate(){ $('results').classList.add('hidden'); clearErr(); }
 document.addEventListener('input',invalidate);
 document.addEventListener('change',invalidate);
 document.addEventListener('click',e=>{if(e.target.closest('[data-water],[data-remove],#addCompound')) invalidate();});
-if('serviceWorker' in navigator){
+if(/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

@@ -1,8 +1,9 @@
 {
-  "name": "Beauty & Beast Wellness Calculator",
-  "short_name": "B&B Calculator",
+  "name": "TangoBravo Calculator 2.0 Preview",
+  "short_name": "TangoBravo 2.0",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#111111",
-  "theme_color": "#111111"
+  "theme_color": "#111111",
+  "scope": "./"
 }
