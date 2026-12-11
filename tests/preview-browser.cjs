@@ -47,6 +47,8 @@ async function main() {
         await logo.evaluate(img => img.decode());
         assert.match(await logo.evaluate(img => getComputedStyle(img).filter), /grayscale\(1\)/);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+        assert.equal(await page.locator('.brand h1').evaluate(heading => heading.scrollWidth <= heading.clientWidth + 1), true);
+        assert.equal(await page.locator('.brand .pinstripe').count(), 2);
         await page.keyboard.press('Tab');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'singleBtn');
         await el('calculate').click();

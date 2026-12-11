@@ -230,18 +230,73 @@ input,select{border-color:#62656a;box-shadow:inset 0 1px 3px #0009}
 .calculate{border-radius:5px;letter-spacing:.14em;font-size:15px}
 .result{border-color:#777b83;background:radial-gradient(ellipse at top,#313337,#0e0f10 80%)}
 @media(max-width:360px){.brand{padding:14px}.brand h1{letter-spacing:.4px}.brand .motto{letter-spacing:.06em}}
+
+/* Chrome Western lettering and electric-blue striping, kept out of the form body. */
+body{
+  background:radial-gradient(ellipse at 50% -12%,#07213c 0,transparent 36rem),
+    repeating-linear-gradient(133deg,transparent 0 5px,#ffffff03 5px 6px),#08090b;
+}
+.brand{
+  display:block;overflow:hidden;text-align:center;padding:8px clamp(11px,4vw,28px);
+  background:radial-gradient(ellipse at 50% 68%,#0b1523 0,#090a0c 47%,#030405 80%);
+  border-color:#778998;
+  box-shadow:0 0 0 2px #0b0c0d,0 0 0 3px #245172,0 12px 24px #0009,inset 0 1px 0 #d6ebff60;
+}
+.brand::before{border-color:#cbe8ff37;inset:4px;z-index:0}
+.brand::after{display:none}
+.brand-copy{position:relative}
+.pinstripe{position:relative;width:100%;height:auto;display:block;max-height:36px;overflow:visible}
+.pinstripe:last-child{transform:rotate(180deg)}
+.pin-silver{stroke:#dce4eb;stroke-width:1.7}
+.pin-blue{stroke:#20a7ff;stroke-width:2.4;filter:drop-shadow(0 0 3px #0788f6)}
+.pin-diamond{stroke:#86d4ff;stroke-width:1.5;fill:#0a1e35}
+.brand h1{
+  width:fit-content;max-width:100%;margin:1px auto 4px;white-space:nowrap;
+  font:900 clamp(23px,7.9vw,62px)/1.05 Rockwell,"Bookman Old Style",Georgia,serif;
+  letter-spacing:clamp(.5px,.55vw,3.5px);
+  color:#edf4fa;text-shadow:none;
+  background:linear-gradient(#fff 0 14%,#adbbc7 27%,#f7fafc 45%,#a3aeb9 54%,#d5e2ee 67%,#f5f8fb 90%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  -webkit-text-stroke:.25px #e1eaf1;
+  filter:drop-shadow(0 2px 0 #0b2541) drop-shadow(0 3px 3px #009bff8c);
+}
+.brand-edition{display:flex;align-items:center;justify-content:center;gap:6px}
+.brand img{width:34px;height:34px;filter:grayscale(1) drop-shadow(0 0 4px #6bb8f66b)}
+.brand .edition{color:#d8eeff;letter-spacing:.12em}
+.brand .motto{margin:2px 0 5px;color:#c6d5e4}
+.card{border-color:#566273;box-shadow:inset 0 1px 0 #ffffff19,inset 3px 0 0 #64b4ff30,0 5px 14px #0007}
+input:focus,select:focus{border-color:#68bdff;box-shadow:0 0 0 3px #33a4ff42}
+button:focus-visible{outline-color:#83cdff}
+.calculate{border-color:#a8d8ff;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #696d75,0 0 14px #1b97ff40}
+.toggle button.active{border-color:#b2d9f8}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="brand">
-    <img src="crowned-lion.png" alt="Crowned lion logo">
+    <svg viewBox="0 0 600 42" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="pinstripe">
+  <g fill="none" stroke-linecap="round">
+    <path class="pin-silver" d="M7 29C38 5 100 2 155 13C218 26 242 40 277 23M593 29C562 5 500 2 445 13C382 26 358 40 323 23M53 23C108 9 133 14 186 24M547 23C492 9 467 14 414 24"/>
+    <path class="pin-blue" d="M22 36C83 11 119 18 174 29C217 38 245 36 282 19M578 36C517 11 481 18 426 29C383 38 355 36 318 19"/>
+    <path class="pin-diamond" d="M300 3l6 13 13 5-13 5-6 13-6-13-13-5 13-5z"/>
+  </g>
+</svg>
     <div class="brand-copy">
-      <div class="brand-mark-rules" aria-hidden="true">★</div>
       <h1>TANGOBRAVO</h1>
-      <p class="edition">Calculator 2.0 · Preview</p>
+      <div class="brand-edition">
+        <img src="crowned-lion.png" alt="Crowned lion logo">
+        <p class="edition">Calculator 2.0 · Preview</p>
+      </div>
       <p class="motto">Unbroken. Unbowed. Undefeated.</p>
     </div>
+    <svg viewBox="0 0 600 42" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="pinstripe">
+  <g fill="none" stroke-linecap="round">
+    <path class="pin-silver" d="M7 29C38 5 100 2 155 13C218 26 242 40 277 23M593 29C562 5 500 2 445 13C382 26 358 40 323 23M53 23C108 9 133 14 186 24M547 23C492 9 467 14 414 24"/>
+    <path class="pin-blue" d="M22 36C83 11 119 18 174 29C217 38 245 36 282 19M578 36C517 11 481 18 426 29C383 38 355 36 318 19"/>
+    <path class="pin-diamond" d="M300 3l6 13 13 5-13 5-6 13-6-13-13-5 13-5z"/>
+  </g>
+</svg>
   </header>
 
   <section class="card">
