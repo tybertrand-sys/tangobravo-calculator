@@ -31,7 +31,7 @@ for(const obj of controls('mg')){obj.value='8';obj.oninput({target:obj})}
 el('calculate').onclick();assert.match(el('error').textContent,/Choose which blend/);
 el('reset').onclick();assert.equal(basis.value,'total');assert.equal(el('showMath').attrs['aria-expanded'],'false');
 assert.equal(el('waterMl').value,'');
-assert.equal(JSON.parse(fs.readFileSync('manifest.json','utf8')).name,'TangoBravo Calculator 2.0 Preview');
+assert.equal(JSON.parse(fs.readFileSync('manifest.json','utf8')).name,'TangoBravo Calculator 2.0');
 async function offline(){
  const callbacks={}, cache=new Map(), cleared=[];let offline=false;
  const origin='https://example.test';const scope=origin+'/preview/';
