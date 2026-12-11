@@ -273,6 +273,20 @@ button:focus-visible{outline-color:#83cdff}
 
 .brand h1{display:block;width:100%;margin:0 auto;background:none;filter:none}
 .brand .brand-wordmark{display:block;width:100%;max-width:590px;height:auto;margin:-4px auto -7px;object-fit:contain;filter:none}
+
+/* Blue accents: a little more light around the artwork, not across the form. */
+.brand{
+  border-color:#6fa9cf;
+  background:radial-gradient(ellipse at 50% 52%,#0d2740 0,#0a121d 47%,#03070d 81%);
+  box-shadow:0 0 0 2px #0b0c0d,0 0 0 3px #3577a7,
+    0 0 22px #168dff29,0 12px 24px #0009,inset 0 1px 0 #d6ebff60;
+}
+.brand::before{border-color:#4cb4ff50}
+.pin-blue{stroke:#38baff;stroke-width:2.8;filter:drop-shadow(0 0 4px #0788f6)}
+.pin-diamond{stroke:#90dbff;fill:#102b4b}
+.brand .brand-wordmark{filter:drop-shadow(0 2px 4px #147aff55)}
+.brand .edition{color:#b7e1ff}
+.toggle button.active,.calculate{border-bottom-color:#3d9fe1}
 </style>
 </head>
 <body>
