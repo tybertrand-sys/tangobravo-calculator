@@ -385,6 +385,31 @@ input:focus,select:focus{border-color:#7edeff;box-shadow:0 0 0 3px #36aeff40}
   background:#071d32;color:#ddf3ff;font-size:12px;font-weight:800;letter-spacing:.075em;
 }
 @media(forced-colors:active){.affiliate a{border-color:LinkText;color:LinkText}}
+/* Readable type and generous tap targets on small screens. */
+.title{font-size:1rem;line-height:1.35;letter-spacing:.075em}
+.step{min-width:30px;height:29px;font-size:.9375rem}
+label{font-size:1rem;line-height:1.4;color:#f5faff;gap:6px}
+label small{font-size:.875rem;color:#cfdeea}
+input,.compound-row input{font-size:1.125rem;line-height:1.35;min-height:50px}
+select{font-size:1.0625rem;line-height:1.35;min-height:50px}
+input::placeholder{color:#a5b8c8}
+.toggle button,.math-btn,.add,.reset{font-size:1rem}
+.toggle button,.math-btn,.add,.reset{min-height:48px}
+.reset{color:#d8eafa}
+.quick button{font-size:.9375rem;padding:8px 12px;min-height:46px}
+.calculate{font-size:1.1875rem;letter-spacing:.1em;min-height:54px}
+.error,.math,.result .caption,.item{font-size:.9375rem;line-height:1.5}
+.result .number{font-size:clamp(2.75rem,12vw,4rem);line-height:1.15}
+.metric span,.breakdown-title{font-size:.8125rem;line-height:1.4;letter-spacing:.04em;color:#cfdeea}
+.metric b{font-size:1.125rem;line-height:1.3}
+.note,#affiliate-disclosure{font-size:.875rem;line-height:1.5}
+.affiliate-code{font-size:.8125rem}
+@media(max-width:360px){
+  .row{grid-template-columns:1fr}
+  .compound-row{grid-template-columns:minmax(0,1fr) auto}
+  .compound-row>div:first-child{grid-column:1 / -1}
+  select{padding-inline:9px}
+}
 </style>
 </head>
 <body>

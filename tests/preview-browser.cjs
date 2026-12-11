@@ -57,6 +57,15 @@ async function main() {
         assert.match(await page.locator('#affiliate-disclosure').textContent(), /may earn a commission/);
         assert.equal(await affiliate.isVisible(), true);
         assert.equal(await affiliate.evaluate(link => link.getBoundingClientRect().height >= 54), true);
+        const sizes = await page.evaluate(() => Object.fromEntries(
+          ['label[for=singleName]', '#singleMg', '#calculate', '.title', '#results .caption', '#affiliate-disclosure']
+            .map(selector => [selector, parseFloat(getComputedStyle(document.querySelector(selector)).fontSize)])
+        ));
+        for (const [selector, min] of Object.entries({
+          'label[for=singleName]':16, '#singleMg':18, '#calculate':19, '.title':16,
+          '#results .caption':15, '#affiliate-disclosure':14
+        })) assert.ok(sizes[selector] >= min, selector + ' text size');
+        assert.ok(await el('calculate').evaluate(button => button.getBoundingClientRect().height >= 54));
         await page.keyboard.press('Tab');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'singleBtn');
         await el('calculate').click();
