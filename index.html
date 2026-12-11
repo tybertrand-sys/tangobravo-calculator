@@ -156,14 +156,92 @@ input:focus,select:focus{border-color:var(--silver);box-shadow:0 0 0 3px rgba(19
 .remove:disabled{opacity:.45;cursor:default}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 button{cursor:pointer;min-height:44px}button:focus-visible{outline:2px solid #eee;outline-offset:3px}.quick button{min-height:44px}.brand p{line-height:1.5}
+
+/* Western shop plate: relief, punched details and brushed silver. No extra assets. */
+:root {color-scheme:dark}
+body{
+  background:
+    radial-gradient(ellipse at 50% -12%,#3b3d40 0,transparent 56rem),
+    repeating-linear-gradient(135deg,transparent 0 4px,#ffffff03 5px 6px),
+    #090a0b;
+}
+.app{padding-top:18px}
+.brand{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:auto minmax(0,1fr);
+  gap:clamp(8px,3vw,24px);align-items:center;text-align:left;
+  margin:0 0 17px;padding:clamp(15px,5vw,33px);
+  border:1px solid #94989e;border-radius:5px;
+  background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 4px),
+    radial-gradient(ellipse at 36% 0%,#494b4f,#202124 58%,#101113 100%);
+  box-shadow:0 0 0 3px #0b0c0d,0 0 0 4px #46484b,0 14px 24px #0009,
+    inset 0 1px 0 #ffffff38,inset 0 -2px 0 #000;
+}
+.brand::before,.brand::after{
+  content:"";position:absolute;inset:8px;pointer-events:none;
+}
+.brand::before{border:1px solid #aeb0b338;z-index:-1}
+.brand::after{
+  background:
+    radial-gradient(circle at 50% 45%,#262729 0 19%,#aeb2b6 28% 44%,#393c40 50%,transparent 67%) top left,
+    radial-gradient(circle at 50% 45%,#262729 0 19%,#aeb2b6 28% 44%,#393c40 50%,transparent 67%) top right,
+    radial-gradient(circle at 50% 45%,#262729 0 19%,#aeb2b6 28% 44%,#393c40 50%,transparent 67%) bottom left,
+    radial-gradient(circle at 50% 45%,#262729 0 19%,#aeb2b6 28% 44%,#393c40 50%,transparent 67%) bottom right;
+  background-repeat:no-repeat;background-size:9px 9px;
+}
+.brand img{
+  width:clamp(60px,20vw,127px);height:clamp(60px,20vw,127px);
+  object-fit:contain;filter:grayscale(1) drop-shadow(0 4px 5px #000c);
+}
+.brand-copy{min-width:0}
+.brand-mark-rules{display:flex;align-items:center;gap:8px;color:#d0d3d6;font-size:11px;line-height:1}
+.brand-mark-rules::before,.brand-mark-rules::after{
+  content:"";display:block;flex:1;height:3px;
+  background:linear-gradient(0deg,#707277 0 1px,transparent 1px 2px,#a4a8ad 2px 3px);
+}
+.brand h1{
+  margin:6px 0 4px;color:#ecedf0;
+  font:900 clamp(19px,5.7vw,47px)/1 Georgia,"Times New Roman",serif;
+  letter-spacing:clamp(.35px,.65vw,3px);text-shadow:0 1px 0 #72767b,0 3px 0 #111,0 5px 9px #000;
+}
+.brand .edition{margin:0;color:#e2e3e5;font-weight:750;letter-spacing:.12em;font-size:clamp(9px,2.7vw,12px)}
+.brand .motto{margin:7px 0 0;color:#c9cbd0;font-weight:650;letter-spacing:.10em;font-size:clamp(8px,2.36vw,11px)}
+.card{
+  padding:14px;margin:13px 0;border-radius:6px;border-color:#62666d;
+  background:linear-gradient(135deg,#2a2c2f 0%,#191a1c 37%,#121315);
+  box-shadow:inset 0 1px 0 #ffffff19,inset 3px 0 0 #c8cbd030,0 5px 14px #0007;
+}
+.title{
+  display:flex;align-items:center;gap:9px;padding-bottom:9px;margin-bottom:9px;
+  border-bottom:1px solid #c5c7cb43;letter-spacing:.12em;color:#ebeced;
+}
+.step{
+  display:inline-grid;place-items:center;min-width:25px;height:24px;flex:none;
+  clip-path:polygon(22% 0,78% 0,100% 50%,78% 100%,22% 100%,0 50%);
+  color:#111;background:linear-gradient(#eff0f2,#a4a7ad);letter-spacing:0;
+}
+.toggle,.toggle button,input,select,.remove,.add,.math-btn,.metric,.result,.math{border-radius:6px}
+input,select{border-color:#62656a;box-shadow:inset 0 1px 3px #0009}
+.toggle button.active,.calculate{
+  border:1px solid #d1d3d6;color:#101113;
+  background:repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 3px),
+    linear-gradient(#f9f9fa,#bfc1c5 46%,#a0a3a9 48%,#e4e6e9 100%);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #696d75,0 5px 12px #0007;
+}
+.calculate{border-radius:5px;letter-spacing:.14em;font-size:15px}
+.result{border-color:#777b83;background:radial-gradient(ellipse at top,#313337,#0e0f10 80%)}
+@media(max-width:360px){.brand{padding:14px}.brand h1{letter-spacing:.4px}.brand .motto{letter-spacing:.06em}}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="brand">
     <img src="crowned-lion.png" alt="Crowned lion logo">
-    <h1>TANGOBRAVO</h1>
-    <p>UNBROKEN. UNBOWED. UNDEFEATED.</p><p>Calculator 2.0 · Preview</p>
+    <div class="brand-copy">
+      <div class="brand-mark-rules" aria-hidden="true">★</div>
+      <h1>TANGOBRAVO</h1>
+      <p class="edition">Calculator 2.0 · Preview</p>
+      <p class="motto">Unbroken. Unbowed. Undefeated.</p>
+    </div>
   </header>
 
   <section class="card">
