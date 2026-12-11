@@ -462,6 +462,18 @@ input:focus,select:focus{border-color:#7ba8ff;box-shadow:0 0 0 2px #6098ff44}
 .app input.is-entered,.app select.is-entered{color:#94c5ff;background:#111e31;border-color:#5c91e0;}
 .app input.is-entered:focus,.app select.is-entered:focus{box-shadow:0 0 0 2px #6098ff55}
 @media(forced-colors:active){.app .is-entered{border:2px solid Highlight}}
+
+/* Give the affiliate link its own accent without competing with Calculate. */
+.affiliate{background:#151b26;border-color:#334764}
+.affiliate a{
+  min-height:56px;background:#142743;border:1px solid #76adff;
+  color:#ecf5ff;font-weight:850;box-shadow:0 2px 10px #07142770;
+}
+.affiliate a:hover{background:#1d365a}
+.affiliate a span:first-child::after{content:" ↗";color:#a8cfff}
+.affiliate-code{background:#234b80;border-color:#5b90d4;color:#f1f7ff}
+#affiliate-disclosure{color:#cdd8e8}
+@media(forced-colors:active){.affiliate a{border-color:LinkText;color:LinkText}}
 </style>
 </head>
 <body>

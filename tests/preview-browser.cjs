@@ -57,6 +57,8 @@ async function main() {
         assert.equal(await affiliate.getAttribute('aria-describedby'), 'affiliate-disclosure');
         assert.match(await page.locator('#affiliate-disclosure').textContent(), /may earn a commission/);
         assert.equal(await affiliate.isVisible(), true);
+        assert.equal(await affiliate.evaluate(link => getComputedStyle(link).borderTopColor), 'rgb(118, 173, 255)');
+        assert.notEqual(await affiliate.evaluate(link => getComputedStyle(link).backgroundColor), await el('calculate').evaluate(button => getComputedStyle(button).backgroundColor));
         assert.equal(await affiliate.evaluate(link => link.getBoundingClientRect().height >= 54), true);
         const sizes = await page.evaluate(() => Object.fromEntries(
           ['label[for=singleName]', '#singleMg', '#calculate', '.title', '#results .caption', '#affiliate-disclosure']
