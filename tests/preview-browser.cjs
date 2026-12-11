@@ -10,7 +10,8 @@ const assets = new Map([
   ['index.html', ['index.html', 'text/html']],
   ['manifest.json', ['manifest.json', 'application/manifest+json']],
   ['crowned-lion.png', ['crowned-lion.png', 'image/png']],
-  ['tangobravo-calculator-crest.webp', ['tangobravo-calculator-crest.webp', 'image/webp']],
+  ['tangobravo-wordmark.webp', ['tangobravo-wordmark.webp', 'image/webp']],
+  ['entry-cue.js', ['entry-cue.js', 'text/javascript']],
   ['sw.js', ['sw.js', 'text/javascript']],
 ]);
 const root = resolve(__dirname, '..');
@@ -44,12 +45,12 @@ async function main() {
         page.on('pageerror', error => crashes.push(error.message));
         const el = id => page.locator('#' + id);
         await page.goto(url);
-        const crest = page.getByAltText('TangoBravo Calculator 2.0: chrome lettering and a blue-eyed crowned lion', {exact:true});
+        const crest = page.getByAltText('TangoBravo', {exact:true});
         await crest.evaluate(img => img.decode());
         assert.equal(await crest.isVisible(), true);
-        assert.deepEqual(await crest.evaluate(img => [img.naturalWidth, img.naturalHeight, getComputedStyle(img).filter]), [1056, 704, 'none']);
+        assert.deepEqual(await crest.evaluate(img => [img.naturalWidth, img.naturalHeight, getComputedStyle(img).filter]), [840, 280, 'none']);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-        assert.equal(await crest.evaluate(img => Math.abs(img.clientWidth / img.clientHeight - 1.5) < 0.02), true);
+        assert.equal(await crest.evaluate(img => Math.abs(img.clientWidth / img.clientHeight - 3) < 0.02), true);
         const affiliate = page.getByRole('link', {name:/Visit LMRX Labs.*TANGOBRAVO/});
         assert.equal(await affiliate.getAttribute('href'), 'https://lmrxlabs.com/?coupon=TANGOBRAVO');
         assert.equal(await affiliate.getAttribute('rel'), 'sponsored');
@@ -66,25 +67,35 @@ async function main() {
           '#results .caption':15, '#affiliate-disclosure':14
         })) assert.ok(sizes[selector] >= min, selector + ' text size');
         assert.ok(await el('calculate').evaluate(button => button.getBoundingClientRect().height >= 54));
-        const buttonLook = await el('calculate').evaluate(button => ({
-          face:getComputedStyle(button).backgroundImage, radius:getComputedStyle(button).borderRadius
-        }));
-        const badges = await page.locator('.step').evaluateAll(steps => steps.map(step => ({
-          number:step.textContent.trim(), shape:getComputedStyle(step).clipPath, color:getComputedStyle(step).color,
-          face:getComputedStyle(step).backgroundImage, radius:getComputedStyle(step).borderRadius
-        })));
-        assert.deepEqual(badges.map(badge => badge.number), ['1','2','3','4']);
-        assert.ok(badges.every(badge => badge.shape === 'none' && badge.color === 'rgb(255, 255, 255)' && badge.face === buttonLook.face && badge.radius === buttonLook.radius));
+        const badges = await page.locator('.step').evaluateAll(steps => steps.map(step => [step.textContent.trim(),getComputedStyle(step).clipPath]));
+        assert.deepEqual(badges, [['1','none'],['2','none'],['3','none'],['4','none']]);
         await page.keyboard.press('Tab');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'singleBtn');
         await el('calculate').click();
         assert.equal(await page.getByRole('alert').isVisible(), true);
         assert.equal(await el('results').isVisible(), false);
+        const entered=id=>el(id).evaluate(field=>field.classList.contains('is-entered'));
+        assert.equal(await entered('singleMg'), false);
+        await el('singleMg').fill('0');
+        assert.equal(await entered('singleMg'), false);
+        await el('singleMg').fill('10');
+        assert.equal(await entered('singleMg'), true);
+        assert.equal(await el('singleMg').evaluate(field=>getComputedStyle(field).color), 'rgb(148, 197, 255)');
+        await el('singleMg').fill('');
+        assert.equal(await entered('singleMg'), false);
+        await page.locator('[data-water="2"]').click();
+        assert.equal(await entered('waterMl'), true);
+        await el('syringe').selectOption('50');
+        assert.equal(await entered('syringe'), true);
+        await el('reset').click();
+        assert.equal(await entered('waterMl'), false);
+        assert.equal(await entered('syringe'), false);
         await el('blendBtn').click();
         assert.equal(await el('blendBtn').getAttribute('aria-pressed'), 'true');
         assert.equal(await page.locator('[data-remove="0"]').isDisabled(), true);
         await el('addCompound').click();
         await el('compound-name-2').fill('Sample C');
+        assert.equal(await entered('compound-name-2'), true);
         await el('doseBasis').selectOption('c2');
         await page.locator('[data-remove="0"]').click();
         assert.equal(await el('doseBasis').inputValue(), 'c1');
@@ -99,12 +110,15 @@ async function main() {
         await context.setOffline(true);
         await page.reload();
         await crest.evaluate(img => img.decode());
-        assert.match(await page.title(), /Calculator 2\.0/);
+        assert.equal(await page.title(), 'TangoBravo Calculator');
         await el('blendBtn').click();
         assert.equal(await el('blendFields').isVisible(), true);
         assert.deepEqual(crashes, []);
         if (width === 412) {
           await el('reset').click();
+          await el('singleName').fill('Sample');
+          await el('singleMg').fill('10');
+          await el('singleMg').blur();
           await page.evaluate(() => window.scrollTo(0, 0));
           await page.screenshot({ path: 'tangobravo-phone-preview.png', fullPage: true });
         }

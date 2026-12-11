@@ -1,8 +1,8 @@
 const scope = new URL(self.registration.scope);
 const prefix = 'tangobravo-preview:' + scope.pathname + ':';
-const cacheName = prefix + 'v8';
+const cacheName = prefix + 'v9';
 const shell = new URL('index.html', scope).href;
-const assets = ['index.html', 'crowned-lion.png', 'tangobravo-calculator-crest.webp', 'manifest.json'].map(path => new URL(path, scope).href);
+const assets = ['index.html', 'crowned-lion.png', 'tangobravo-wordmark.webp', 'entry-cue.js', 'manifest.json'].map(path => new URL(path, scope).href);
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
