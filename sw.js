@@ -1,6 +1,6 @@
 const scope = new URL(self.registration.scope);
 const prefix = 'tangobravo-preview:' + scope.pathname + ':';
-const cacheName = prefix + 'v5';
+const cacheName = prefix + 'v6';
 const shell = new URL('index.html', scope).href;
 const assets = ['index.html', 'crowned-lion.png', 'tangobravo-calculator-crest.webp', 'manifest.json'].map(path => new URL(path, scope).href);
 

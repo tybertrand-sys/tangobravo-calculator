@@ -335,7 +335,7 @@ input:focus,select:focus{border-color:#7edeff;box-shadow:0 0 0 3px #36aeff40}
 }
 .calculate{
   color:#fff;border:1px solid #7bd8ff;border-bottom-color:#43baff;
-  background:linear-gradient(180deg,#185f9e 0%,#08467e 47%,#023465 48%,#0a528b 100%);
+  background:var(--cobalt-face);
   box-shadow:inset 0 1px 0 #d3f7ffaa,inset 0 -2px 0 #0e9cda7d,
     0 0 16px #1b9eff57,0 5px 14px #021225b0;
   text-shadow:0 1px 2px #00182b;font-size:16px;letter-spacing:.15em;
@@ -409,6 +409,22 @@ input::placeholder{color:#a5b8c8}
   .compound-row{grid-template-columns:minmax(0,1fr) auto}
   .compound-row>div:first-child{grid-column:1 / -1}
   select{padding-inline:9px}
+}
+/* Numbered hexagons share the same cobalt face as Calculate. */
+:root{--cobalt-face:linear-gradient(180deg,#185f9e 0%,#08467e 47%,#023465 48%,#0a528b 100%)}
+.step{
+  position:relative;isolation:isolate;color:#fff;
+  background:linear-gradient(180deg,#b9ebff,#3dbbff 60%,#72cfff);
+  text-shadow:0 1px 2px #00182b;
+}
+.step::before{
+  content:"";position:absolute;inset:1.5px;z-index:-1;
+  clip-path:inherit;background:var(--cobalt-face);
+  box-shadow:inset 0 1px 0 #d3f7ffaa,inset 0 -2px 0 #0e9cda7d;
+}
+@media(forced-colors:active){
+  .step{color:ButtonText;background:ButtonFace;text-shadow:none}
+  .step::before{display:none}
 }
 </style>
 </head>

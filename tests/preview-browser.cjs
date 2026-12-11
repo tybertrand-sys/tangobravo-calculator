@@ -66,6 +66,13 @@ async function main() {
           '#results .caption':15, '#affiliate-disclosure':14
         })) assert.ok(sizes[selector] >= min, selector + ' text size');
         assert.ok(await el('calculate').evaluate(button => button.getBoundingClientRect().height >= 54));
+        const buttonFace = await el('calculate').evaluate(button => getComputedStyle(button).backgroundImage);
+        const badges = await page.locator('.step').evaluateAll(steps => steps.map(step => ({
+          number:step.textContent.trim(), shape:getComputedStyle(step).clipPath, color:getComputedStyle(step).color,
+          face:getComputedStyle(step,'::before').backgroundImage
+        })));
+        assert.deepEqual(badges.map(badge => badge.number), ['1','2','3','4']);
+        assert.ok(badges.every(badge => badge.shape.startsWith('polygon(') && badge.color === 'rgb(255, 255, 255)' && badge.face === buttonFace));
         await page.keyboard.press('Tab');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'singleBtn');
         await el('calculate').click();
