@@ -357,6 +357,18 @@ input:focus,select:focus{border-color:#7edeff;box-shadow:0 0 0 3px #36aeff40}
 .card:not(#results)::before{
   background:linear-gradient(90deg,transparent,#c3ecff55 26%,#69a8cc80 47%,#c3ecff42 67%,transparent);
 }
+/* Affiliate disclosure and link stay separate from calculator controls. */
+.affiliate{
+  margin:14px auto 10px;padding:12px 10px 0;border-top:1px solid #354e63;
+  text-align:center;color:#b8cddd;font-size:13px;line-height:1.45;
+}
+.affiliate p{margin:0}
+.affiliate a{
+  display:inline-flex;align-items:center;min-height:44px;padding:0 12px;
+  color:#a6dcff;font-weight:750;text-underline-offset:3px;
+}
+.affiliate a:hover{color:#e8f6ff}
+.affiliate a:focus-visible{outline:2px solid #83cdff;outline-offset:2px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -490,6 +502,10 @@ input:focus,select:focus{border-color:#7edeff;box-shadow:0 0 0 3px #36aeff40}
   </section>
 
   <button class="reset" id="reset" type="button">Clear calculator</button>
+  <footer class="affiliate">
+    <p id="affiliate-disclosure">I may earn a commission if you buy through this link.</p>
+    <a href="https://lmrxlabs.com/?coupon=TANGOBRAVO" rel="sponsored" aria-describedby="affiliate-disclosure">Visit LMRX Labs</a>
+  </footer>
 </div>
 
 <script>

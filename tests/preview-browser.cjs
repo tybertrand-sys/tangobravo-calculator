@@ -53,6 +53,12 @@ async function main() {
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
         assert.equal(await page.locator('.brand h1').evaluate(heading => heading.scrollWidth <= heading.clientWidth + 1), true);
         assert.equal(await page.locator('.brand .pinstripe').count(), 2);
+        const affiliate = page.getByRole('link', {name:'Visit LMRX Labs', exact:true});
+        assert.equal(await affiliate.getAttribute('href'), 'https://lmrxlabs.com/?coupon=TANGOBRAVO');
+        assert.equal(await affiliate.getAttribute('rel'), 'sponsored');
+        assert.equal(await affiliate.getAttribute('aria-describedby'), 'affiliate-disclosure');
+        assert.match(await page.locator('#affiliate-disclosure').textContent(), /may earn a commission/);
+        assert.equal(await affiliate.isVisible(), true);
         await page.keyboard.press('Tab');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'singleBtn');
         await el('calculate').click();
