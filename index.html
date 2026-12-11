@@ -468,9 +468,9 @@ input::placeholder{color:#a5b8c8}
   </section>
 
   <section class="card">
-    <div class="title"><span class="step">3</span> BAC water</div>
+    <div class="title"><span class="step">3</span> Recon Solution</div>
     <div class="field">
-      <label for="waterMl">Water added <small>mL</small></label>
+      <label for="waterMl">Solution volume small>mL</small></label>
       <input id="waterMl" type="number" inputmode="decimal" min="0" step="any" placeholder="2">
       <div class="quick">
         <button type="button" data-water="1">1 mL</button>
@@ -658,7 +658,7 @@ $('calculate').onclick=()=>{
   const syringeCapacity=Number($('syringe').value);
   const doseMcg=toMcg(doseInput,$('doseUnit').value);
 
-  if(!Number.isFinite(water)||!(water>0)) return showErr('Enter the BAC water amount.');
+  if(!Number.isFinite(water)||!(water>0)) return showErr('Enter the solution volume.');
   if(!Number.isFinite(doseInput)||!(doseInput>0)) return showErr('Enter the desired amount.');
 
   let totalMg=0, basisMg=0, basisName='', values=[];
