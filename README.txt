@@ -1,7 +1,7 @@
-TangoBravo Calculator 2.0 — Preview
+TangoBravo Calculator 2.0
 
-This branch is for testing and review. Do not merge or deploy it to
-production until the owner approves. The original calculator stays on main.
+The live website is published from main. Test future changes on a separate
+branch and keep preview deployments separate from production.
 
 Run locally: python3 -m http.server 8000
 Then open http://localhost:8000/. Opening index.html directly also works,
@@ -14,5 +14,5 @@ input changes after a result, and Clear calculator. For offline cache testing,
 load it online, allow the service worker to activate, then go offline and
 reload. Use a separate origin or path from production if hosting a preview.
 
-The calculator is a unit conversion tool. This preview does not validate
+The calculator is a unit conversion tool. It does not validate
 medication use, dosing decisions, injection instructions, or product labels.
