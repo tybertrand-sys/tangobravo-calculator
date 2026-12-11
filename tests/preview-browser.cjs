@@ -1,0 +1,92 @@
+// Real-browser checks for the preview. No production URL is used.
+const assert = require('node:assert/strict');
+const { createServer } = require('node:http');
+const { readFileSync } = require('node:fs');
+const { resolve } = require('node:path');
+const { chromium } = require('playwright');
+
+const assets = new Map([
+  ['', ['index.html', 'text/html']],
+  ['index.html', ['index.html', 'text/html']],
+  ['manifest.json', ['manifest.json', 'application/manifest+json']],
+  ['crowned-lion.png', ['crowned-lion.png', 'image/png']],
+  ['sw.js', ['sw.js', 'text/javascript']],
+]);
+const root = resolve(__dirname, '..');
+const server = createServer((req, res) => {
+  const path = new URL(req.url, 'http://localhost').pathname;
+  const asset = path.startsWith('/preview/') && assets.get(path.slice(9));
+  if (!asset) {
+    res.writeHead(404);
+    return res.end('Not found');
+  }
+  res.writeHead(200, { 'Content-Type': asset[1] });
+  res.end(readFileSync(resolve(root, asset[0])));
+});
+
+async function main() {
+  await new Promise((ok, fail) => server.listen(0, '127.0.0.1', ok).once('error', fail));
+  const url = 'http://127.0.0.1:' + server.address().port + '/preview/';
+  let browser;
+  try {
+    browser = await chromium.launch();
+    for (const width of [320, 412, 1280]) {
+      const small = width < 500;
+      const context = await browser.newContext({
+        viewport: { width, height: 850 }, isMobile: small, hasTouch: small,
+        reducedMotion: 'reduce',
+      });
+      try {
+        const page = await context.newPage();
+        page.setDefaultTimeout(10000);
+        const crashes = [];
+        page.on('pageerror', error => crashes.push(error.message));
+        const el = id => page.locator('#' + id);
+        await page.goto(url);
+        const logo = page.locator('.brand img');
+        await logo.evaluate(img => img.decode());
+        assert.match(await logo.evaluate(img => getComputedStyle(img).filter), /grayscale\(1\)/);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'singleBtn');
+        await el('calculate').click();
+        assert.equal(await page.getByRole('alert').isVisible(), true);
+        assert.equal(await el('results').isVisible(), false);
+        await el('blendBtn').click();
+        assert.equal(await el('blendBtn').getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator('[data-remove="0"]').isDisabled(), true);
+        await el('addCompound').click();
+        await el('compound-name-2').fill('Sample C');
+        await el('doseBasis').selectOption('c2');
+        await page.locator('[data-remove="0"]').click();
+        assert.equal(await el('doseBasis').inputValue(), 'c1');
+        assert.equal(await page.locator('#doseBasis option:checked').textContent(), 'Sample C');
+        await el('addCompound').click();
+        await page.locator('[data-remove="1"]').click();
+        assert.equal(await el('doseBasis').inputValue(), '');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+        await el('reset').click();
+        assert.equal(await el('singleBtn').getAttribute('aria-pressed'), 'true');
+        await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, {timeout: 15000});
+        await context.setOffline(true);
+        await page.reload();
+        await logo.evaluate(img => img.decode());
+        assert.match(await page.title(), /Calculator 2\.0/);
+        await el('blendBtn').click();
+        assert.equal(await el('blendFields').isVisible(), true);
+        assert.deepEqual(crashes, []);
+        console.log(width + 'px: layout, keyboard, blend behavior and offline reload passed');
+      } finally {
+        await context.close();
+      }
+    }
+  } finally {
+    await browser?.close();
+    server.close();
+  }
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
