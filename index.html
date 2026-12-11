@@ -390,6 +390,7 @@ input:focus,select:focus{border-color:#7edeff;box-shadow:0 0 0 3px #36aeff40}
 .step{min-width:30px;height:29px;font-size:.9375rem}
 label{font-size:1rem;line-height:1.4;color:#f5faff;gap:6px}
 label small{font-size:.875rem;color:#cfdeea}
+.coa-note{margin:12px 0 0;font-size:.875rem;line-height:1.5;color:#cfdeea}
 input,.compound-row input{font-size:1.125rem;line-height:1.35;min-height:50px}
 select{font-size:1.0625rem;line-height:1.35;min-height:50px}
 input::placeholder{color:#a5b8c8}
@@ -446,11 +447,11 @@ input::placeholder{color:#a5b8c8}
     <div id="singleFields">
       <div class="field">
         <label for="singleName">Compound name <small>optional</small></label>
-        <input id="singleName" autocomplete="off" placeholder="Example: Tesamorelin">
+        <input id="singleName" autocomplete="off" placeholder="Compound">
       </div>
       <div class="field">
-        <label for="singleMg">Vial amount <small>mg</small></label>
-        <input id="singleMg" type="number" inputmode="decimal" min="0" step="any" placeholder="10">
+        <label for="singleMg">Total in vial <small>mg</small></label>
+        <input id="singleMg" aria-describedby="lotCoaNote" type="number" inputmode="decimal" min="0" step="any" placeholder="10">
       </div>
     </div>
 
@@ -465,6 +466,7 @@ input::placeholder{color:#a5b8c8}
         </select>
       </div>
     </div>
+    <p class="coa-note" id="lotCoaNote">Check the certificate of analysis (COA) for your specific lot. If the tested potency differs from the label, confirm which value to use before relying on the result.</p>
   </section>
 
   <section class="card">
