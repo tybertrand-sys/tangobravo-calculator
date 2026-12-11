@@ -140,11 +140,13 @@ input:focus,select:focus{border-color:var(--silver);box-shadow:0 0 0 3px rgba(19
   font-size:12px;text-decoration:underline
 }
 @media(max-width:520px){
-  .row{grid-template-columns:1fr}
-  .grid{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:1fr 1fr}
+  .metric{min-width:0;overflow-wrap:anywhere}
   .brand h1{font-size:22px}
 }
 .brand h1{font-family:Georgia,serif;font-weight:900;letter-spacing:3px;color:#e5e5e5;text-shadow:0 2px 2px #000}.brand img{object-fit:contain;border-radius:0; width:112px;height:112px}.card{border-radius:12px}.note{color:#b0b0b0}
+button{cursor:pointer;min-height:44px}button:focus-visible{outline:2px solid #eee;outline-offset:3px}.quick button{min-height:44px}.brand p{line-height:1.5}
 </style>
 </head>
 <body>
@@ -229,10 +231,10 @@ input:focus,select:focus{border-color:var(--silver);box-shadow:0 0 0 3px rgba(19
     </div>
 
     <button class="calculate" id="calculate" type="button">CALCULATE</button>
-    <div id="error" class="error"></div>
+    <div id="error" class="error" role="alert"></div>
   </section>
 
-  <section id="results" class="card hidden">
+  <section id="results" class="card hidden" aria-live="polite">
     <div class="title">Result</div>
 
     <div class="result">
@@ -270,6 +272,7 @@ let compounds = [
 ];
 
 function fmt(n,d=3){
+  if(Number.isFinite(n)&&n>0&&n<Math.pow(10,-d)) return n.toExponential(2);
   if(!Number.isFinite(n)) return '—';
   return Number(n.toFixed(d)).toLocaleString(undefined,{maximumFractionDigits:d});
 }
@@ -366,14 +369,14 @@ $('calculate').onclick=()=>{
   const syringeCapacity=Number($('syringe').value);
   const doseMcg=toMcg(doseInput,$('doseUnit').value);
 
-  if(!(water>0)) return showErr('Enter the BAC water amount.');
-  if(!(doseInput>0)) return showErr('Enter the desired amount.');
+  if(!Number.isFinite(water)||!(water>0)) return showErr('Enter the BAC water amount.');
+  if(!Number.isFinite(doseInput)||!(doseInput>0)) return showErr('Enter the desired amount.');
 
   let totalMg=0, basisMg=0, basisName='', values=[];
 
   if(mode==='single'){
     const mg=Number($('singleMg').value);
-    if(!(mg>0)) return showErr('Enter the vial amount.');
+    if(!Number.isFinite(mg)||!(mg>0)) return showErr('Enter the vial amount.');
     const nm=$('singleName').value.trim() || 'Compound';
     totalMg=basisMg=mg;
     basisName=nm;
@@ -383,7 +386,7 @@ $('calculate').onclick=()=>{
       name:(c.name||`Compound ${i+1}`).trim() || `Compound ${i+1}`,
       mg:Number(c.mg)
     }));
-    if(values.length<2 || values.some(x=>!(x.mg>0))){
+    if(values.length<2 || values.some(x=>!Number.isFinite(x.mg)||!(x.mg>0))){
       return showErr('Enter the mg amount for every compound in the blend.');
     }
     totalMg=values.reduce((s,x)=>s+x.mg,0);
