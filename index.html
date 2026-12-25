@@ -480,6 +480,13 @@ input:focus,select:focus{border-color:#7ba8ff;box-shadow:0 0 0 2px #6098ff44}
 <div class="app">
   <header class="brand brand-crest"><h1><img class="calculator-crest" src="tangobravo-wordmark.webp" width="840" height="280" alt="TangoBravo"><span>Calculator</span></h1></header>
 
+  <div class="toggle" role="group" aria-label="Calculator type">
+    <button id="drawMode" type="button" aria-pressed="true" class="active">Syringe</button>
+    <button id="sprayMode" type="button" aria-pressed="false">Nasal Recon</button>
+  </div>
+
+  <div id="drawPanel">
+
   <section class="card">
     <div class="title"><span class="step">1</span> Vial type</div>
     <div class="toggle">
@@ -583,6 +590,49 @@ input:focus,select:focus{border-color:#7ba8ff;box-shadow:0 0 0 2px #6098ff44}
 
     <p class="note">Arithmetic calculator only. It does not recommend a dose or protocol.</p>
   </section>
+
+  </div>
+
+  <form id="sprayPanel" class="hidden" novalidate>
+    <section class="card">
+      <div class="title"><span class="step">1</span> Nasal solution</div>
+      <div class="field">
+        <label for="sprayMass">Total compound <small>mg</small></label>
+        <input id="sprayMass" type="number" inputmode="decimal" min="0" step="any" required>
+      </div>
+      <div class="field">
+        <label for="sprayVolume">Final solution volume <small>mL</small></label>
+        <input id="sprayVolume" type="number" inputmode="decimal" min="0" step="any" required aria-describedby="volumeHelp">
+        <p class="note" id="volumeHelp">Include all liquids in the finished solution. Bottle capacity can differ from the final volume.</p>
+      </div>
+    </section>
+    <section class="card">
+      <div class="title"><span class="step">2</span> Metered pump</div>
+      <div class="field">
+        <label for="pumpOutput">Volume per spray <small>mL</small></label>
+        <input id="pumpOutput" type="number" inputmode="decimal" min="0" step="any" required aria-describedby="pumpHelp">
+        <p class="note" id="pumpHelp">Use the manufacturer’s verified output for one full spray. If unknown, leave blank. For µL, divide by 1,000 to enter mL.</p>
+      </div>
+      <p class="note">Research arithmetic only. This cannot verify a formulation’s safety, recommend a dose or convert an injection to nasal use.</p>
+      <button class="calculate" type="submit">CALCULATE</button>
+      <div id="sprayError" class="error" role="alert"></div>
+    </section>
+    <section id="sprayResult" class="card hidden" aria-live="polite" style="overflow-wrap:anywhere">
+      <div class="title">Nasal spray estimate</div>
+      <div class="result">
+        <div id="sprayAmount" class="number"></div>
+        <div class="caption">mcg per full spray</div>
+      </div>
+      <div class="grid">
+        <div class="metric"><span>Concentration</span><b id="sprayStrength"></b></div>
+        <div class="metric"><span>Full sprays</span><b id="sprayCount"></b></div>
+      </div>
+      <p class="note">Theoretical maximum before priming, losses and liquid left in the pump.</p>
+      <details><summary style="cursor:pointer;padding:12px 0">Show my math</summary>
+        <p class="note">Concentration = total mg ÷ final mL<br>mcg per spray = concentration × mL per spray × 1,000<br>Full sprays = final mL ÷ mL per spray, rounded down</p>
+      </details>
+    </section>
+  </form>
 
   <button class="reset" id="reset" type="button">Clear calculator</button>
   <footer class="affiliate">
@@ -797,7 +847,59 @@ $('showMath').onclick=()=>{
   $('showMath').textContent=open?'Show my math':'Hide my math';
 };
 
+function clearSprayResult(){
+  $('sprayResult').classList.add('hidden');
+  $('sprayError').style.display='none';
+}
+function switchPanel(spray){
+  $('drawPanel').classList.toggle('hidden',spray);
+  $('sprayPanel').classList.toggle('hidden',!spray);
+  for(const [id,active] of [['drawMode',!spray],['sprayMode',spray]]){
+    $(id).classList.toggle('active',active);
+    $(id).setAttribute('aria-pressed',String(active));
+  }
+  clearSprayResult();
+  invalidate();
+}
+$('drawMode').onclick=()=>switchPanel(false);
+$('sprayMode').onclick=()=>switchPanel(true);
+$('sprayPanel').oninput=clearSprayResult;
+$('sprayPanel').onchange=clearSprayResult;
+$('sprayPanel').onsubmit=event=>{
+  event.preventDefault();
+  clearSprayResult();
+  function fail(message,field){
+    $('sprayError').textContent=message;
+    $('sprayError').style.display='block';
+    field.focus();
+  }
+  const fields=[$('sprayMass'),$('sprayVolume'),$('pumpOutput')];
+  for(const field of fields){
+    if(!field.validity.valid || !(field.valueAsNumber>0))
+      return fail('Enter a positive value for '+field.labels[0].textContent+'.',field);
+    if(!/^\d{0,9}(?:\.\d{0,9})?$/.test(field.value))
+      return fail('Use decimal notation with up to nine digits on each side of the decimal point.',field);
+  }
+  const [mg,ml,pump]=fields.map(field=>field.valueAsNumber);
+  // Divide scaled decimal integers to avoid dropping a spray at exact boundaries.
+  function scaled(field){
+    const [whole,part='']=field.value.split('.');
+    return BigInt(whole+part.padEnd(9,'0'));
+  }
+  const count=scaled(fields[1])/scaled(fields[2]);
+  if(!count) return fail('One spray exceeds the final volume. Check the pump units.',fields[2]);
+  const format=value=>value.toLocaleString(undefined,{maximumSignificantDigits:7});
+  $('sprayAmount').textContent=format(mg/ml*pump*1000);
+  $('sprayStrength').textContent=format(mg/ml)+' mg/mL';
+  $('sprayCount').textContent=count.toLocaleString();
+  $('sprayResult').classList.remove('hidden');
+  $('sprayResult').scrollIntoView({block:'nearest'});
+};
+
 $('reset').onclick=()=>{
+  $('sprayPanel').reset();
+  $('sprayPanel').querySelector('details').open=false;
+  clearSprayResult();
   setMode('single');
   $('singleName').value='';
   $('singleMg').value='';
