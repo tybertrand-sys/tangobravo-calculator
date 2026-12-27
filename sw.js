@@ -1,8 +1,8 @@
 const scope = new URL(self.registration.scope);
 const prefix = 'tangobravo-preview:' + scope.pathname + ':';
-const cacheName = prefix + 'v11';
+const cacheName = prefix + 'v12';
 const shell = new URL('index.html', scope).href;
-const assets = ['index.html', 'crowned-lion.png', 'tangobravo-wordmark.webp', 'entry-cue.js', 'manifest.json'].map(path => new URL(path, scope).href);
+const assets = ['index.html', 'crowned-lion.png', 'tangobravo-wordmark.webp', 'tb-shield.webp', 'bb-wellness.webp', 'manifest.json'].map(path => new URL(path, scope).href);
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
@@ -43,3 +43,4 @@ self.addEventListener('fetch', event => {
     return (await cache.match(isShell ? shell : url.href)) || Response.error();
   })());
 });
+

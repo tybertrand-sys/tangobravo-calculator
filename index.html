@@ -1,833 +1,233 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111111">
-<title>TangoBravo Calculator</title>
+<meta name="theme-color" content="#08090c"><title>TangoBravo Calculator</title>
 <link rel="manifest" href="manifest.json">
-<style>
-:root{
-  --black:#0b0b0b;
-  --obsidian:#111111;
-  --graphite:#242424;
-  --panel:#1a1a1a;
-  --white:#f5f5f5;
-  --muted:#a9a9a9;
-  --silver:#bfc3c7;
-  --platinum:#f1f2f3;
-  --line:#3b3b3b;
-  --danger:#eeeeee;
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--blue:#46d2ff;--edge:#45494e}
+body{margin:0;background:#050607;color:#f3f5fa;font:16px Arial,Helvetica,sans-serif}
+main{max-width:1090px;margin:auto;padding:0 20px 20px}
+header{display:flex;align-items:center;justify-content:center;gap:5%;background:#000;padding:12px;margin-bottom:16px;border-bottom:1px solid #505962}
+header img{width:clamp(230px,28vw,308px);height:auto}
+header h1{font:700 clamp(35px,5vw,62px) Georgia,serif;text-transform:uppercase;letter-spacing:.045em;margin:0;background:linear-gradient(#effaff 18%,#888f9c 44%,#fff 59%,#c3d7e6 78%,#62dcff);color:transparent;background-clip:text;filter:drop-shadow(0 2px 0 #004680)}
+header p{text-align:center;color:var(--blue);letter-spacing:.08em;margin:6px 0}
+.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px;align-items:start}
+section,.affiliate{background:linear-gradient(140deg,#181a1cd9,#060708eb),repeating-linear-gradient(#101112,#363737 2px,#151516 3px);border:1px solid #666b72;border-radius:19px;padding:22px;min-width:0}
+.aside{position:sticky;top:8px}
+button,input,select,.affiliate a{background:linear-gradient(165deg,#202226,#08090b);font:inherit;color:inherit;border-radius:10px;border:1px solid #63686e;padding:12px;min-width:0}
+button,summary{cursor:pointer}button{font-weight:bold}button:disabled{opacity:.45}
+button:hover,summary,.link,.affiliate b{color:var(--blue)}
+input:focus,button:focus-visible,select:focus,summary:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input,select{display:block;width:100%;font-size:16px;margin-top:6px}
+input:not(:placeholder-shown),select:focus{color:var(--blue)}
+input::placeholder{color:#9faab7}option{background:#111}
+label{display:block;font-size:15px;font-weight:600;margin-bottom:13px}
+h1,h2{font-size:26px;letter-spacing:-.6px;margin:0;overflow-wrap:anywhere}
+.line,.row,.ops,#modes,.presets,.part{display:flex;gap:8px;align-items:center}
+.line{justify-content:space-between;margin:13px 0}
+.link{background:none;border:0;padding:9px 0;font-size:15px}
+.ops,#modes,.presets{gap:5px}.ops{margin:0 0 17px}.presets{margin:7px 0 0}
+.ops button,#modes button,.presets button{flex:1;padding:11px 2px;font-size:14px}
+#modes button{font-size:16px;padding:14px 2px}
+.presets button{padding:7px 1px;font-size:13px}
+[aria-pressed=true]{border-color:#00bbff;color:var(--blue);box-shadow:inset 0 -2px #0593ff;background:linear-gradient(#113354,#00182e)}
+.pair,.sum,.readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.part{align-items:end;margin:9px 0}.part label{min-width:0;margin:0;flex:1.4}.part label+label{flex:1}.part button{padding:12px}
+.row input{flex:1}.row select,.slot select{width:100px}
+.primary{width:100%;background:linear-gradient(#0869ff,#0434cc);border-color:#32bcff;font-size:19px;padding:14px;color:white;margin-top:4px}
+.primary:hover{color:white;filter:brightness(1.14)}
+.slot{display:grid;grid-template-columns:1fr 100px;gap:0 8px;align-items:center}
+.slot>span:first-child{grid-column:1/-1}.ml{text-align:center}
+.well{width:100%;height:auto;display:block;margin-bottom:18px}
+.status{text-transform:uppercase;font-weight:bold;color:var(--blue);font-size:12px;letter-spacing:.16em;border-top:1px solid var(--edge);padding-top:18px;margin-bottom:6px}
+#results:focus{outline:none}
+.sum,.readings{margin:16px 0}.sum b,output{display:block;font-size:clamp(19px,2vw,25px);color:var(--blue);overflow-wrap:anywhere;margin-top:5px}
+small,.note,.foot,#affiliate-disclosure{color:#b8c0cc;font-size:14px}
+p{line-height:1.45;overflow-wrap:anywhere;margin:12px 0}
+.breakdown,.affiliate a{display:flex;align-items:center;justify-content:space-between;gap:10px;overflow-wrap:anywhere}
+.breakdown{border-top:1px solid var(--edge);padding:10px 0}.breakdown b{white-space:nowrap}
+.flagged{color:#ffca89}summary{padding:12px 0}
+.note{margin-bottom:0;border-top:1px solid var(--edge);padding-top:14px}
+.affiliate{margin-top:12px;padding:13px}.affiliate a{text-decoration:none;justify-content:center;flex-wrap:wrap;font-weight:bold;border-color:#288be2;gap:6px 15px}
+.affiliate p,.foot{text-align:center;margin:10px 0 0}
+#back,[hidden]{display:none!important}
+@media(max-width:900px){.ops{display:grid;grid-template-columns:1fr 1fr}section{padding:15px}.layout{gap:10px}main{padding:0 10px 20px}}
+@media(max-width:740px){
+.layout{grid-template-columns:1fr}.aside{position:static}header{gap:0;margin-bottom:9px;padding:6px}header img{width:min(65vw,248px)}header div{display:none}
+#back{display:block!important}.pair{gap:8px}.ops{gap:6px}
+#modes button{font-size:14px}.pair select{padding-inline:5px}
+h1,h2{font-size:23px}.line{margin:9px 0}.well{max-width:370px;margin:0 auto 14px}
 }
-*{box-sizing:border-box}
-html{background:var(--black)}
-body{
-  margin:0;
-  min-height:100vh;
-  background:radial-gradient(circle at 50% -10%,#303030 0,#151515 33%,#090909 70%);
-  color:var(--white);
-  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif
-}
-.app{max-width:700px;margin:auto;padding:18px 14px 44px}
-.brand{text-align:center;padding:4px 0 12px}
-.brand img{
-  width:92px;height:92px;object-fit:cover;border-radius:24px;
-  filter:drop-shadow(0 0 16px rgba(192,192,192,.16))
-}
-.brand h1{font-size:24px;margin:6px 0 0;letter-spacing:.6px}
-.brand h1 span{color:var(--silver)}
-.brand p{margin:5px 0 0;color:#aaa;font-size:12px;letter-spacing:1.4px;text-transform:uppercase}
+</style></head><body>
+<main class="app">
+<header><img src="tb-shield.webp" width="709" height="475" alt="TangoBravo · Unbroken. Unbowed. Undefeated."><div><h1>Calculator</h1><p>SubQ Single &nbsp; / &nbsp; SubQ Blend &nbsp; / &nbsp; Nasal</p></div></header>
+<div class="layout"><section class="inputs"><div id="modes" aria-label="Calculator type"><button data-mode="single">SubQ Single</button><button data-mode="blend">SubQ Blend</button><button data-mode="nasal">Nasal</button></div>
+<div id="solution"></div><div id="nasalPage" hidden><div class="line"><h1>Nasal calculator</h1><button id="clear" class="link">Clear</button></div>
+<label class="slot"><span id="caption">Total amount</span><input type="number" inputmode="decimal" step="any" id="mass" placeholder="—"><select id="unit" aria-label="Product label unit"><option>mg</option><option>mcg</option><option>IU</option><option>IU/mL</option></select></label>
+<p hidden id="iuNote">Enter the total international units (IU) printed on the product label. U-100 syringe markings measure volume. No mass conversion is applied.</p><label class="slot"><span>Final volume</span><input type="number" inputmode="decimal" step="any" id="vol" placeholder="—"><span class="ml">mL</span></label>
+<label class="slot"><span>Pump output</span><input type="number" inputmode="decimal" step="any" id="pump" placeholder="Optional"><select id="pu" aria-label="Pump unit"><option>mL</option><option>µL</option></select></label>
 
-.card{
-  background:linear-gradient(180deg,rgba(39,39,39,.98),rgba(24,24,24,.98));
-  border:1px solid var(--line);border-radius:18px;padding:15px;margin:10px 0;
-  box-shadow:0 10px 26px rgba(0,0,0,.25)
-}
-.title{
-  color:var(--platinum);font-weight:900;text-transform:uppercase;letter-spacing:.9px;
-  font-size:12px;margin-bottom:11px
-}
-.step{display:inline-block;min-width:22px}
-.toggle{
-  display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0e0e0e;
-  border:1px solid #303030;border-radius:14px;padding:5px
-}
-.toggle button{
-  border:0;border-radius:10px;background:transparent;color:#999;padding:12px 8px;
-  font-size:14px;font-weight:900
-}
-.toggle button.active{
-  color:#111;background:linear-gradient(180deg,#f0f2f4,#a4a8ad);
-  box-shadow:0 5px 14px rgba(192,192,192,.16)
-}
-.field{margin:11px 0}
-label{
-  display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;
-  font-size:12px;font-weight:800;color:#ddd
-}
-label small{color:#888;font-weight:600}
-input,select{
-  width:100%;border:1px solid #474747;border-radius:13px;background:#0f0f0f;color:#fff;
-  padding:13px 12px;font-size:17px;outline:none
-}
-input:focus,select:focus{border-color:var(--silver);box-shadow:0 0 0 3px rgba(192,192,192,.12)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.compound-row{
-  display:grid;grid-template-columns:1.3fr .75fr auto;gap:7px;align-items:end;margin:8px 0
-}
-.compound-row input{font-size:15px}
-.remove{
-  border:1px solid #444;background:#111;color:#ccc;border-radius:11px;
-  height:46px;width:44px;font-size:20px
-}
-.add{
-  width:100%;border:1px dashed #666666;background:rgba(192,192,192,.06);color:var(--platinum);
-  border-radius:12px;padding:11px;font-weight:900;margin-top:5px
-}
-.calculate{
-  width:100%;border:0;border-radius:14px;padding:15px;margin-top:4px;
-  font-size:17px;font-weight:950;color:#111;
-  background:linear-gradient(180deg,#f2f4f6,#a4a8ad);
-  box-shadow:0 8px 20px rgba(192,192,192,.16)
-}
-.calculate:active{transform:translateY(1px)}
-.error{
-  display:none;margin-top:10px;padding:10px 11px;border-radius:11px;
-  color:#ffffff;background:#242424;border:1px solid #888888;font-size:13px
-}
-.result{
-  text-align:center;background:#0e0e0e;border:1px solid #3d3d3d;border-radius:16px;
-  padding:17px 10px
-}
-.result .number{font-size:56px;line-height:1;font-weight:950;color:var(--platinum)}
-.result .caption{margin-top:6px;color:#c8c8c8;font-size:14px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
-.metric{background:#0f0f0f;border:1px solid #383838;border-radius:13px;padding:11px}
-.metric span{
-  display:block;color:#888;text-transform:uppercase;letter-spacing:.55px;font-size:10px
-}
-.metric b{display:block;margin-top:5px;font-size:16px}
-.breakdown{margin-top:14px}
-.breakdown-title{font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:.7px;font-weight:800}
-.item{
-  display:flex;justify-content:space-between;gap:10px;padding:10px 1px;
-  border-bottom:1px solid #333;font-size:14px
-}
-.item:last-child{border-bottom:0}
-.item strong{color:var(--platinum)}
-.math-btn{
-  width:100%;margin-top:10px;border:1px solid #464646;border-radius:12px;padding:11px;
-  background:#121212;color:#ddd;font-weight:850
-}
-.math{
-  display:none;background:#0b0b0b;border:1px solid #363636;border-radius:12px;
-  padding:12px;margin-top:9px;font-size:12px;line-height:1.55;color:#d1d1d1
-}
-.note{
-  margin:13px 2px 0;color:#7f7f7f;font-size:10.5px;line-height:1.4;text-align:center
-}
-.hidden{display:none!important}
-.quick{
-  display:flex;gap:7px;flex-wrap:wrap;margin-top:7px
-}
-.quick button{
-  border:1px solid #3f3f3f;background:#111;color:#ccc;border-radius:999px;
-  padding:7px 10px;font-size:12px;font-weight:750
-}
-.quick button:active{border-color:var(--silver)}
-.reset{
-  width:100%;border:0;background:transparent;color:#777;padding:10px;margin-top:2px;
-  font-size:12px;text-decoration:underline
-}
-@media(max-width:520px){
-  .row{grid-template-columns:1fr 1fr}
-  .grid{grid-template-columns:1fr 1fr}
-  .metric{min-width:0;overflow-wrap:anywhere}
-  .brand h1{font-size:22px}
-}
-.brand h1{font-family:Georgia,serif;font-weight:900;letter-spacing:clamp(1px,1vw,3px);color:#e5e5e5;text-shadow:0 2px 2px #000}
-.brand img{object-fit:contain;border-radius:0;width:112px;height:112px;filter:grayscale(1) drop-shadow(0 0 12px rgba(192,192,192,.20))}
-.card{border-radius:12px}.note,.reset{color:#b0b0b0}
-.metric span,label small{color:#aaa}
-.row,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.compound-row{grid-template-columns:minmax(0,1.3fr) minmax(0,.75fr) auto}
-.metric,.item span,.result .number,.math{min-width:0;overflow-wrap:anywhere}
-.result .number{font-size:clamp(32px,10vw,56px);font-variant-numeric:tabular-nums}
-.remove:disabled{opacity:.45;cursor:default}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-button{cursor:pointer;min-height:44px}button:focus-visible{outline:2px solid #eee;outline-offset:3px}.quick button{min-height:44px}.brand p{line-height:1.5}
-
-/* Western shop plate: relief, punched details and brushed silver. No extra assets. */
-:root {color-scheme:dark}
-body{
-  background:
-    radial-gradient(ellipse at 50% -12%,#3b3d40 0,transparent 56rem),
-    repeating-linear-gradient(135deg,transparent 0 4px,#ffffff03 5px 6px),
-    #090a0b;
-}
-.app{padding-top:18px}
-.brand{
-  position:relative;isolation:isolate;display:grid;grid-template-columns:auto minmax(0,1fr);
-  gap:clamp(8px,3vw,24px);align-items:center;text-align:left;
-  margin:0 0 17px;padding:clamp(15px,5vw,33px);
-  border:1px solid #94989e;border-radius:5px;
-  background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 4px),
-    radial-gradient(ellipse at 36% 0%,#494b4f,#202124 58%,#101113 100%);
-  box-shadow:0 0 0 3px #0b0c0d,0 0 0 4px #46484b,0 14px 24px #0009,
-    inset 0 1px 0 #ffffff38,inset 0 -2px 0 #000;
-}
-.brand::before,.brand::after{
-  content:"";position:absolute;inset:8px;pointer-events:none;
-}
-.brand::before{border:1px solid #aeb0b338;z-index:-1}
-.brand::after{
-  background:
-    radial-gradient(circle at 50% 45%,#262729 0 19%,#aeb2b6 28% 44%,#393c40 50%,transparent 67%) top left,
-    radial-gradient(circle at 50% 45%,#262729 0 19%,#aeb2b6 28% 44%,#393c40 50%,transparent 67%) top right,
-    radial-gradient(circle at 50% 45%,#262729 0 19%,#aeb2b6 28% 44%,#393c40 50%,transparent 67%) bottom left,
-    radial-gradient(circle at 50% 45%,#262729 0 19%,#aeb2b6 28% 44%,#393c40 50%,transparent 67%) bottom right;
-  background-repeat:no-repeat;background-size:9px 9px;
-}
-.brand img{
-  width:clamp(60px,20vw,127px);height:clamp(60px,20vw,127px);
-  object-fit:contain;filter:grayscale(1) drop-shadow(0 4px 5px #000c);
-}
-.brand-copy{min-width:0}
-.brand-mark-rules{display:flex;align-items:center;gap:8px;color:#d0d3d6;font-size:11px;line-height:1}
-.brand-mark-rules::before,.brand-mark-rules::after{
-  content:"";display:block;flex:1;height:3px;
-  background:linear-gradient(0deg,#707277 0 1px,transparent 1px 2px,#a4a8ad 2px 3px);
-}
-.brand h1{
-  margin:6px 0 4px;color:#ecedf0;
-  font:900 clamp(19px,5.7vw,47px)/1 Georgia,"Times New Roman",serif;
-  letter-spacing:clamp(.35px,.65vw,3px);text-shadow:0 1px 0 #72767b,0 3px 0 #111,0 5px 9px #000;
-}
-.brand .edition{margin:0;color:#e2e3e5;font-weight:750;letter-spacing:.12em;font-size:clamp(9px,2.7vw,12px)}
-.brand .motto{margin:7px 0 0;color:#c9cbd0;font-weight:650;letter-spacing:.10em;font-size:clamp(8px,2.36vw,11px)}
-.card{
-  padding:14px;margin:13px 0;border-radius:6px;border-color:#62666d;
-  background:linear-gradient(135deg,#2a2c2f 0%,#191a1c 37%,#121315);
-  box-shadow:inset 0 1px 0 #ffffff19,inset 3px 0 0 #c8cbd030,0 5px 14px #0007;
-}
-.title{
-  display:flex;align-items:center;gap:9px;padding-bottom:9px;margin-bottom:9px;
-  border-bottom:1px solid #c5c7cb43;letter-spacing:.12em;color:#ebeced;
-}
-.step{
-  display:inline-grid;place-items:center;min-width:25px;height:24px;flex:none;
-  clip-path:polygon(22% 0,78% 0,100% 50%,78% 100%,22% 100%,0 50%);
-  color:#111;background:linear-gradient(#eff0f2,#a4a7ad);letter-spacing:0;
-}
-.toggle,.toggle button,input,select,.remove,.add,.math-btn,.metric,.result,.math{border-radius:6px}
-input,select{border-color:#62656a;box-shadow:inset 0 1px 3px #0009}
-.toggle button.active,.calculate{
-  border:1px solid #d1d3d6;color:#101113;
-  background:repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 3px),
-    linear-gradient(#f9f9fa,#bfc1c5 46%,#a0a3a9 48%,#e4e6e9 100%);
-  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #696d75,0 5px 12px #0007;
-}
-.calculate{border-radius:5px;letter-spacing:.14em;font-size:15px}
-.result{border-color:#777b83;background:radial-gradient(ellipse at top,#313337,#0e0f10 80%)}
-@media(max-width:360px){.brand{padding:14px}.brand h1{letter-spacing:.4px}.brand .motto{letter-spacing:.06em}}
-
-/* Chrome Western lettering and electric-blue striping, kept out of the form body. */
-body{
-  background:radial-gradient(ellipse at 50% -12%,#07213c 0,transparent 36rem),
-    repeating-linear-gradient(133deg,transparent 0 5px,#ffffff03 5px 6px),#08090b;
-}
-.brand{
-  display:block;overflow:hidden;text-align:center;padding:8px clamp(11px,4vw,28px);
-  background:radial-gradient(ellipse at 50% 68%,#0b1523 0,#090a0c 47%,#030405 80%);
-  border-color:#778998;
-  box-shadow:0 0 0 2px #0b0c0d,0 0 0 3px #245172,0 12px 24px #0009,inset 0 1px 0 #d6ebff60;
-}
-.brand::before{border-color:#cbe8ff37;inset:4px;z-index:0}
-.brand::after{display:none}
-.brand-copy{position:relative}
-.pinstripe{position:relative;width:100%;height:auto;display:block;max-height:36px;overflow:visible}
-.pinstripe:last-child{transform:rotate(180deg)}
-.pin-silver{stroke:#dce4eb;stroke-width:1.7}
-.pin-blue{stroke:#20a7ff;stroke-width:2.4;filter:drop-shadow(0 0 3px #0788f6)}
-.pin-diamond{stroke:#86d4ff;stroke-width:1.5;fill:#0a1e35}
-.brand h1{
-  width:fit-content;max-width:100%;margin:1px auto 4px;white-space:nowrap;
-  font:900 clamp(23px,7.9vw,62px)/1.05 Rockwell,"Bookman Old Style",Georgia,serif;
-  letter-spacing:clamp(.5px,.55vw,3.5px);
-  color:#edf4fa;text-shadow:none;
-  background:linear-gradient(#fff 0 14%,#adbbc7 27%,#f7fafc 45%,#a3aeb9 54%,#d5e2ee 67%,#f5f8fb 90%);
-  -webkit-background-clip:text;background-clip:text;
-  -webkit-text-fill-color:transparent;
-  -webkit-text-stroke:.25px #e1eaf1;
-  filter:drop-shadow(0 2px 0 #0b2541) drop-shadow(0 3px 3px #009bff8c);
-}
-.brand-edition{display:flex;align-items:center;justify-content:center;gap:6px}
-.brand img{width:34px;height:34px;filter:grayscale(1) drop-shadow(0 0 4px #6bb8f66b)}
-.brand .edition{color:#d8eeff;letter-spacing:.12em}
-.brand .motto{margin:2px 0 5px;color:#c6d5e4}
-.card{border-color:#566273;box-shadow:inset 0 1px 0 #ffffff19,inset 3px 0 0 #64b4ff30,0 5px 14px #0007}
-input:focus,select:focus{border-color:#68bdff;box-shadow:0 0 0 3px #33a4ff42}
-button:focus-visible{outline-color:#83cdff}
-.calculate{border-color:#a8d8ff;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #696d75,0 0 14px #1b97ff40}
-.toggle button.active{border-color:#b2d9f8}
-
-.brand h1{display:block;width:100%;margin:0 auto;background:none;filter:none}
-.brand .brand-wordmark{display:block;width:100%;max-width:590px;height:auto;margin:-4px auto -7px;object-fit:contain;filter:none}
-
-/* Blue accents: a little more light around the artwork, not across the form. */
-.brand{
-  border-color:#6fa9cf;
-  background:radial-gradient(ellipse at 50% 52%,#0d2740 0,#0a121d 47%,#03070d 81%);
-  box-shadow:0 0 0 2px #0b0c0d,0 0 0 3px #3577a7,
-    0 0 22px #168dff29,0 12px 24px #0009,inset 0 1px 0 #d6ebff60;
-}
-.brand::before{border-color:#4cb4ff50}
-.pin-blue{stroke:#38baff;stroke-width:2.8;filter:drop-shadow(0 0 4px #0788f6)}
-.pin-diamond{stroke:#90dbff;fill:#102b4b}
-.brand .brand-wordmark{filter:drop-shadow(0 2px 4px #147aff55)}
-.brand .edition{color:#b7e1ff}
-.toggle button.active,.calculate{border-bottom-color:#3d9fe1}
-
-/* Final visual pass: machined-metal edges, brighter hierarchy, darker input wells. */
-:root{--ice:#b5e8ff;--edge:#3d6e96;--bright:#4fc6ff}
-.brand{
-  border-color:#8fd5fb;
-  box-shadow:0 0 0 2px #08111c,0 0 0 3px #4f99c3,
-    0 0 25px #168dff38,0 12px 25px #000b,inset 0 1px 0 #d6ebff72;
-}
-.brand .brand-wordmark{filter:drop-shadow(0 2px 5px #1c94ff75)}
-.card{
-  --panel-glint:#64b8e9;
-  position:relative;border-radius:9px;padding:15px;margin:14px 0;
-  border:1px solid #456986;
-  background:linear-gradient(115deg,#20384d 0,#182838 24%,#141c25 58%,#11161d 100%);
-  box-shadow:inset 0 1px 0 #ffffff26,inset 1px 0 0 #6acaff2c,0 5px 15px #0006;
-}
-.card::before{
-  content:"";position:absolute;pointer-events:none;top:0;left:14px;right:14px;height:1px;
-  background:linear-gradient(90deg,transparent,#c3ecff9c 26%,#46b8ec 47%,#c3ecff6e 67%,transparent);
-}
-.title{
-  margin-bottom:10px;padding-bottom:10px;font-size:13px;letter-spacing:.115em;
-  border-bottom-color:#7091a663;color:#f5faff;text-shadow:0 1px 2px #0008;
-}
-.step{
-  background:linear-gradient(#fff,#c8e7f8 45%,#75a4c1 48%,#d8edf8);
-  color:#06131f;height:25px;min-width:26px;
-}
-label{font-size:13px;color:#f1f6fa}
-label small{color:#b2c9db}
-input,select{
-  background:#090e14;color:#f5fbff;border:1px solid #54728b;
-  box-shadow:inset 0 1px 4px #000d,0 1px 0 #ffffff17;
-}
-input::placeholder{color:#8da3b5;opacity:1}
-input:focus,select:focus{border-color:#7edeff;box-shadow:0 0 0 3px #36aeff40}
-.toggle{background:#0a1119;border:1px solid #37546b}
-.toggle button{font-size:14px;color:#c2d3e2}
-.toggle button.active{
-  color:#071420;border-color:#d8f3ff;
-  background:linear-gradient(#fbfeff,#c4e2f2 47%,#83acc5 49%,#c9e4f4 100%);
-  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #5889a7,0 0 11px #369fd76b;
-}
-.quick button,.math-btn,.add{
-  color:#d3ecfc;border-color:#4d738e;background:#0d2233;
-}
-.calculate{
-  color:#fff;border:1px solid #7bd8ff;border-bottom-color:#43baff;
-  background:var(--cobalt-face);
-  box-shadow:inset 0 1px 0 #d3f7ffaa,inset 0 -2px 0 #0e9cda7d,
-    0 0 16px #1b9eff57,0 5px 14px #021225b0;
-  text-shadow:0 1px 2px #00182b;font-size:16px;letter-spacing:.15em;
-}
-.calculate:hover{box-shadow:inset 0 1px 0 #d3f7ffaa,inset 0 -2px 0 #0e9cda7d,0 0 23px #1b9eff76}
-#results{border-color:#6cb7e2}
-.result{border-color:#6fa9ca;background:radial-gradient(ellipse at 50% 5%,#1c3e58,#0b151e 77%)}
-.result .number{color:#f1faff;text-shadow:0 0 15px #55c4ff64}
-.metric{border-color:#3b617a;background:#0d1924}
-.metric span{color:#b5cbdc}
-.reset{color:#c7dce9}
-@media(forced-colors:active){.step{clip-path:none;border:1px solid ButtonText}}
-/* Keep the electric-blue highlights for the header, primary action and results. */
-.card:not(#results){
-  border-color:#405b70;
-  background:linear-gradient(115deg,#1b2b3a 0,#17232f 24%,#141c25 58%,#11161d 100%);
-  box-shadow:inset 0 1px 0 #ffffff1c,inset 1px 0 0 #6acaff1a,0 5px 15px #0006;
-}
-.card:not(#results)::before{
-  background:linear-gradient(90deg,transparent,#c3ecff55 26%,#69a8cc80 47%,#c3ecff42 67%,transparent);
-}
-/* Approved crest artwork, kept full-width and uncropped. */
-.brand.brand-crest{background:#000;padding:5px 5px 8px}
-.brand.brand-crest h1{margin:0 auto}
-.brand.brand-crest .calculator-crest{
-  display:block;width:100%;height:auto;max-width:100%;aspect-ratio:3/2;filter:none;
-}
-.brand.brand-crest .motto{position:relative;margin:2px 4px 4px}
-/* Larger affiliate button, separate from Calculate and its results. */
-.affiliate{
-  margin:6px auto 0;padding:12px;border:1px solid #3b5f7c;border-radius:9px;
-  background:linear-gradient(150deg,#152c42,#0d151f 72%);
-  text-align:center;color:#c1d6e6;font-size:13px;line-height:1.45;
-}
-.affiliate p{margin:7px 0 0}
-.affiliate a{
-  display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px 12px;
-  min-height:54px;padding:10px 12px;border:1px solid #b6d9ec;border-radius:7px;
-  background:linear-gradient(180deg,#175786,#0b3662 52%,#0e5388);
-  box-shadow:0 0 13px #24a9fb4a,inset 0 1px 0 #e2f8ff66;
-  color:#fff;font-size:17px;font-weight:850;line-height:1.2;text-decoration:none;
-}
-.affiliate a:hover{background:linear-gradient(180deg,#1a6698,#0c4370 52%,#12639e)}
-.affiliate a:focus-visible{outline:2px solid #a6e4ff;outline-offset:3px}
-.affiliate-code{
-  padding:4px 7px;border:1px solid #94c7e9;border-radius:4px;
-  background:#071d32;color:#ddf3ff;font-size:12px;font-weight:800;letter-spacing:.075em;
-}
-@media(forced-colors:active){.affiliate a{border-color:LinkText;color:LinkText}}
-/* Readable type and generous tap targets on small screens. */
-.title{font-size:1rem;line-height:1.35;letter-spacing:.075em}
-.step{min-width:30px;height:29px;font-size:.9375rem}
-label{font-size:1rem;line-height:1.4;color:#f5faff;gap:6px}
-label small{font-size:.875rem;color:#cfdeea}
-.coa-note{margin:12px 0 0;font-size:.875rem;line-height:1.5;color:#cfdeea}
-input,.compound-row input{font-size:1.125rem;line-height:1.35;min-height:50px}
-select{font-size:1.0625rem;line-height:1.35;min-height:50px}
-input::placeholder{color:#a5b8c8}
-.toggle button,.math-btn,.add,.reset{font-size:1rem}
-.toggle button,.math-btn,.add,.reset{min-height:48px}
-.reset{color:#d8eafa}
-.quick button{font-size:.9375rem;padding:8px 12px;min-height:46px}
-.calculate{font-size:1.1875rem;letter-spacing:.1em;min-height:54px}
-.error,.math,.result .caption,.item{font-size:.9375rem;line-height:1.5}
-.result .number{font-size:clamp(2.75rem,12vw,4rem);line-height:1.15}
-.metric span,.breakdown-title{font-size:.8125rem;line-height:1.4;letter-spacing:.04em;color:#cfdeea}
-.metric b{font-size:1.125rem;line-height:1.3}
-.note,#affiliate-disclosure{font-size:.875rem;line-height:1.5}
-.affiliate-code{font-size:.8125rem}
-@media(max-width:360px){
-  .row{grid-template-columns:1fr}
-  .compound-row{grid-template-columns:minmax(0,1fr) auto}
-  .compound-row>div:first-child{grid-column:1 / -1}
-  select{padding-inline:9px}
-}
-/* Rounded numbered badges share the style of the Calculate button. */
-:root{--cobalt-face:linear-gradient(180deg,#185f9e 0%,#08467e 47%,#023465 48%,#0a528b 100%);--cobalt-radius:5px}
-.calculate{border-radius:var(--cobalt-radius)}
-.step{
-  width:34px;height:30px;min-width:34px;clip-path:none;
-  border:1px solid #7bd8ff;border-bottom-color:#43baff;border-radius:var(--cobalt-radius);
-  color:#fff;background:var(--cobalt-face);
-  text-shadow:0 1px 2px #00182b;
-  box-shadow:inset 0 1px 0 #d3f7ffaa,inset 0 -2px 0 #0e9cda7d,0 0 7px #1b9eff4d;
-}
-@media(forced-colors:active){
-  .step{color:ButtonText;background:ButtonFace;border-color:ButtonText;text-shadow:none;box-shadow:none}
-}
-
-:root{--cobalt-face:#2358c5;--cobalt-radius:8px;color-scheme:dark}
-html{background:#0d0e10}
-body{background:#0d0e10;color:#f3f5f8}
-.app{max-width:640px;padding:12px 16px 36px}
-.brand.brand-crest{padding:4px 0 13px;background:#000;border:1px solid #25282d;border-radius:12px;box-shadow:none}
-.brand.brand-crest::before,.brand.brand-crest::after{display:none}
-.brand.brand-crest .calculator-crest{max-width:222px;border-radius:0;margin:0 auto}
-.brand.brand-crest .motto{font-size:10px;letter-spacing:.16em;color:#aeb5c0;margin:0;font-weight:650}
-.card,.card:not(#results),#results{padding:14px;margin:10px 0;border-radius:12px;background:#191b1e;border:1px solid #34383f;box-shadow:none}
-.card::before,.card:not(#results)::before{display:none}
-.title{border:0;margin-bottom:10px;padding:0;gap:9px;font-size:.94rem;letter-spacing:.035em;text-transform:none;text-shadow:none}
-.step{width:29px;min-width:29px;height:27px;background:#1e3261;color:#cae0ff;border:1px solid #3f64ab;border-radius:7px;box-shadow:none;text-shadow:none}
-label{font-weight:680;font-size:.94rem}
-label small,.coa-note,#affiliate-disclosure{color:#b7bec9}
-.field{margin:9px 0}
-input,select,.compound-row input{background:#101215;border:1px solid #4a505a;border-radius:8px;box-shadow:none}
-input::placeholder{color:#9da7b6}
-input:focus,select:focus{border-color:#7ba8ff;box-shadow:0 0 0 2px #6098ff44}
-.toggle{border:1px solid #333840;border-radius:9px;background:#101215;padding:3px}
-.toggle button{border-radius:6px;font-weight:700;color:#bac2cf;min-height:44px}
-.toggle button.active{background:#343940;color:#fff;border:1px solid #59616e;box-shadow:none;text-shadow:none}
-.quick button,.math-btn,.add{background:#22262b;border-color:#424852;color:#dce1e8;border-radius:8px}
-.calculate{background:#2358c5;color:white;border:1px solid #4d79d9;box-shadow:none;text-shadow:none;letter-spacing:.055em}
-.calculate:hover{background:#2b64dc;box-shadow:none}
-.result,.metric{background:#111419;border:1px solid #384455;border-radius:9px}
-.result .number{color:#92b7ff;text-shadow:none}
-.affiliate,.affiliate a,.affiliate-code{background:#191b1e;border-color:#424852;box-shadow:none;border-radius:8px}
-.affiliate a:hover{background:#252a31}
-
-.brand.brand-crest{background:none;border:0;border-bottom:1px solid #2d3137;border-radius:0}
-.brand.brand-crest .calculator-crest{width:min(75%,300px);height:auto;max-width:300px;aspect-ratio:3/1}
-.brand.brand-crest h1{display:block;font-size:18px;letter-spacing:.025em}
-.brand.brand-crest h1 span{display:block;margin:5px 0 0;color:#f1f3f7}
-.title,label{font-size:1rem}
-.app input.is-entered,.app select.is-entered{color:#94c5ff;background:#111e31;border-color:#5c91e0;}
-.app input.is-entered:focus,.app select.is-entered:focus{box-shadow:0 0 0 2px #6098ff55}
-@media(forced-colors:active){.app .is-entered{border:2px solid Highlight}}
-
-/* Give the affiliate link its own accent without competing with Calculate. */
-.affiliate{background:#151b26;border-color:#334764}
-.affiliate a{
-  min-height:56px;background:#142743;border:1px solid #76adff;
-  color:#ecf5ff;font-weight:850;box-shadow:0 2px 10px #07142770;
-}
-.affiliate a:hover{background:#1d365a}
-.affiliate a span:first-child::after{content:" ↗";color:#a8cfff}
-.affiliate-code{background:#234b80;border-color:#5b90d4;color:#f1f7ff}
-#affiliate-disclosure{color:#cdd8e8}
-@media(forced-colors:active){.affiliate a{border-color:LinkText;color:LinkText}}
-</style>
-</head>
-<body>
-<div class="app">
-  <header class="brand brand-crest"><h1><img class="calculator-crest" src="tangobravo-wordmark.webp" width="840" height="280" alt="TangoBravo"><span>Calculator</span></h1></header>
-
-  <section class="card">
-    <div class="title"><span class="step">1</span> Vial type</div>
-    <div class="toggle">
-      <button id="singleBtn" aria-pressed="true" class="active" type="button">Single</button>
-      <button id="blendBtn" aria-pressed="false" type="button">Blend</button>
-    </div>
-  </section>
-
-  <section class="card">
-    <div class="title"><span class="step">2</span> Vial contents</div>
-
-    <div id="singleFields">
-      <div class="field">
-        <label for="singleName">Compound name <small>optional</small></label>
-        <input id="singleName" autocomplete="off" placeholder="Compound">
-      </div>
-      <div class="field">
-        <label for="singleMg">Total in vial <small>mg</small></label>
-        <input id="singleMg" aria-describedby="lotCoaNote" type="number" inputmode="decimal" min="0" step="any" placeholder="10">
-      </div>
-    </div>
-
-    <div id="blendFields" class="hidden">
-      <div id="compoundList"></div>
-      <button class="add" id="addCompound" type="button">+ Add another compound</button>
-
-      <div class="field">
-        <label for="doseBasis">Calculate dose from</label>
-        <select id="doseBasis">
-          <option value="total">Total blend</option>
-        </select>
-      </div>
-    </div>
-    <p class="coa-note" id="lotCoaNote">Check the certificate of analysis (COA) for your specific lot. If the tested potency differs from the label, confirm which value to use before relying on the result.</p>
-  </section>
-
-  <section class="card">
-    <div class="title"><span class="step">3</span> Recon Solution</div>
-    <div class="field">
-      <label for="waterMl">Solution volume <small>mL</small></label>
-      <input id="waterMl" type="number" inputmode="decimal" min="0" step="any" placeholder="2">
-      <div class="quick">
-        <button type="button" data-water="1">1 mL</button>
-        <button type="button" data-water="2">2 mL</button>
-        <button type="button" data-water="3">3 mL</button>
-      </div>
-    </div>
-
-    <div class="field">
-      <label for="syringe">Syringe</label>
-      <select id="syringe">
-        <option value="100">U-100 · 1.0 mL · 100 units</option>
-        <option value="50">U-100 · 0.5 mL · 50 units</option>
-        <option value="30">U-100 · 0.3 mL · 30 units</option>
-      </select>
-    </div>
-  </section>
-
-  <section class="card">
-    <div class="title"><span class="step">4</span> Desired amount</div>
-    <div class="row">
-      <div class="field">
-        <label for="doseVal">Amount</label>
-        <input id="doseVal" type="number" inputmode="decimal" min="0" step="any" placeholder="250">
-      </div>
-      <div class="field">
-        <label for="doseUnit">Unit</label>
-        <select id="doseUnit">
-          <option value="mcg">mcg</option>
-          <option value="mg">mg</option>
-        </select>
-      </div>
-    </div>
-
-    <button class="calculate" id="calculate" type="button">CALCULATE</button>
-    <div id="error" class="error" role="alert"></div>
-  </section>
-
-  <section id="results" class="card hidden" aria-live="polite">
-    <div class="title">Result</div>
-
-    <div class="result">
-      <div id="unitsDraw" class="number">—</div>
-      <div class="caption">units to draw on your U-100 syringe</div>
-    </div>
-
-    <div class="grid">
-      <div class="metric"><span>Volume</span><b id="volumeMl">—</b></div>
-      <div class="metric"><span>Doses in vial</span><b id="dosesPerVial">—</b></div>
-      <div class="metric"><span>Total concentration</span><b id="concentration">—</b></div>
-      <div class="metric"><span>Syringe capacity</span><b id="syringeCap">—</b></div>
-    </div>
-
-    <div id="blendBreakdownWrap" class="breakdown hidden">
-      <div class="breakdown-title">This draw contains</div>
-      <div id="blendBreakdown"></div>
-    </div>
-
-    <button class="math-btn" id="showMath" aria-controls="mathBox" aria-expanded="false" type="button">Show my math</button>
-    <div id="mathBox" class="math"></div>
-
-    <p class="note">Arithmetic calculator only. It does not recommend a dose or protocol.</p>
-  </section>
-
-  <button class="reset" id="reset" type="button">Clear calculator</button>
-  <footer class="affiliate">
-    <a href="https://lmrxlabs.com/?coupon=TANGOBRAVO" rel="sponsored" aria-describedby="affiliate-disclosure">
-      <span>Visit LMRX Labs</span><span class="affiliate-code">Code: TANGOBRAVO</span>
-    </a>
-    <p id="affiliate-disclosure">I may earn a commission if you buy through this link.</p>
-  </footer>
+<button class="primary" id="sprayCalc">Calculate</button></div></section>
+<div class="aside"><section id="results" tabindex="-1">
+<img class="well" src="bb-wellness.webp" width="705" height="132" alt="Beauty &amp; Beast Wellness">
+<div class="status">Live results</div><h2 id="resultName"></h2>
+<div id="sqResults"><div id="answer" aria-live="polite"></div>
+<details><summary>Show the math</summary><p id="work"></p></details></div>
+<div id="nasalResults" hidden><div class="readings" aria-live="polite"><div><small>Concentration</small><output id="conc"></output></div><div><small>Amount per spray</small><output id="spray"></output></div></div><p id="hint"></p><details><summary>Show the math</summary><p id="math"></p></details>
 </div>
-
+<p class="note">Use the final liquid volume. Check the certificate of analysis (COA) for your lot. Confirm any difference from the label before relying on a result.</p>
+<button id="back" class="link">Back to inputs ↑</button>
+</section>
+<footer class="affiliate">
+<a href="https://lmrxlabs.com/?coupon=TANGOBRAVO" rel="sponsored noopener" target="_blank" aria-describedby="affiliate-disclosure"><span>Visit LMRX Labs ↗</span><b>Code: TANGOBRAVO</b></a>
+<p id="affiliate-disclosure">I may earn a commission if you buy through this link.</p></footer></div></div>
+<p class="foot">Arithmetic only. This tool cannot verify formulation safety or recommend a dose or protocol.</p></main>
 <script>
-const $ = id => document.getElementById(id);
-let mode = 'single';
-let compounds = [
-  {name:'Compound 1',mg:''},
-  {name:'Compound 2',mg:''}
-];
-
-function fmt(n,d=3){
-  if(Number.isFinite(n)&&n>0&&n<Math.pow(10,-d)) return n.toExponential(2);
-  if(!Number.isFinite(n)) return '—';
-  return Number(n.toFixed(d)).toLocaleString(undefined,{maximumFractionDigits:d});
+const $=id=>document.getElementById(id);
+function jump(){$('results').focus({preventScroll:true});$('results').scrollIntoView({block:'nearest'})}
+$('back').onclick=()=>{$('modes').scrollIntoView({block:'start'});document.querySelector('[data-mode][aria-pressed=true]').focus({preventScroll:true})};
+function fmt(n){return n==null?'—':Number(n.toPrecision(8)).toLocaleString('en-US',{maximumSignificantDigits:8})}
+function draw(){
+let direct=$('unit').value==='IU/mL',iu=direct||$('unit').value==='IU',base=iu?'IU':'mg',out=iu?'IU':'mcg';$('iuNote').hidden=!iu;$('caption').textContent=direct?'Final strength':'Total amount';$('iuNote').textContent=direct?'Use the concentration of the final liquid only. Volume is optional here.':'Use total IU from the product label. Do not enter U-100 markings or IU/mL.';let m=+$('mass').value/($('unit').value==='mcg'?1000:1),v=+$('vol').value,q=+$('pump').value/($('pu').value==='mL'?1:1000),has=$('pump').value!=='',c=direct?m:m/v,s=c*q*(iu?1:1000);
+let ok=!$('vol').validity.badInput&&m>0&&(v>0||direct&&!$('vol').value)&&c>0&&isFinite(c),valid=has&&q>0&&(!v||q<=v)&&s>0&&isFinite(s);
+$('conc').innerHTML=fmt(ok?c:null)+' <span>'+base+'/mL</span>';
+$('spray').innerHTML=fmt(ok&&valid?s:null)+' <span>'+out+'/spray</span>';
+$('hint').textContent=!ok?(direct?'Enter the final concentration and check any volume entered.':'Enter a positive amount and volume.'):!has?'Use the output specified for your pump to see the amount per spray.':!valid?'Check the pump output. It must be positive and within the final volume.':'Calculated from the stated pump output. Values rounded to 8 significant digits when needed.';
+$('math').textContent=ok?(direct?'Final concentration is ':fmt(m)+' '+base+' ÷ '+fmt(v)+' mL = ')+fmt(c)+' '+base+'/mL.'+(valid?' Multiply by '+fmt(q)+' mL per spray'+(iu?'':' and 1,000 mcg per mg')+' to get '+fmt(s)+' '+out+'/spray.':''):direct?'Enter the final concentration in IU/mL.':'Divide total '+(iu?'IU':'mass in mg')+' by final volume in mL.';
 }
-function safe(s){
-  return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+$('unit').onchange=()=>{$('mass').value='';draw()};
+$('pu').onchange=()=>{$('pump').value='';draw()};
+$('nasalPage').oninput=draw;
+$('clear').onclick=()=>{for(const k of ['mass','vol','pump'])$(k).value='';$('unit').value='mg';$('pu').value='mL';draw()};
+$('sprayCalc').onclick=()=>{draw();jump()};
+(()=>{
+const S=$('solution');
+const num=(id,hint='—')=>'<input type="number" min="0" step="any" inputmode="decimal" id="'+id+'" placeholder="'+hint+'">';
+S.innerHTML=`
+<div class="line"><h1 id="sqHeading">SubQ Single</h1><button id="resetSq" class="link">Clear</button></div>
+<div class="ops"><button data-op="amount">Amount</button><button data-op="reverse">Reverse</button><button data-op="conc">Concentration</button><button data-op="cost">Cost</button></div>
+<label><span id="nameCaption">Compound name</span><input id="sqName" maxlength="80" placeholder="Optional"></label>
+<div id="parts"></div>
+<div id="blendOnly"><button id="addPart" class="link">+ Add compound</button><label id="basisBox">Calculate from<select id="basis"></select></label></div>
+<div class="pair"><label>Final volume (mL)${num('sqVol')}<div class="presets">${[1,2,3].map(n=>'<button type="button" data-vol="'+n+'">'+n+' mL</button>').join('')}</div></label>
+<label id="capBox">U-100 syringe<select id="capacity"><option value="100">100 units · 1 mL</option><option value="50">50 units · 0.5 mL</option><option value="30">30 units · 0.3 mL</option></select></label>
+<label id="priceBox">Vial cost (USD)${num('price','0.00')}</label></div>
+<label id="amountBox">Desired amount<div class="row">${num('target')}<select id="targetUnit" aria-label="Amount unit"><option>mcg</option><option>mg</option></select></div></label>
+<label id="revBox">U-100 syringe markings${num('markings')}</label>
+<button class="primary" id="calculate">Calculate</button>`;
+let mode='single',states={};
+const props=['sqName','sqVol','capacity','target','targetUnit','markings','price','basis'];
+const blank=mode=>({mode,op:'amount',sqName:'',sqVol:'',capacity:'100',target:'',targetUnit:'mcg',markings:'',price:'',basis:'total',parts:Array.from({length:mode==='blend'?2:1},()=>({name:'',mg:''}))});
+const names=(p,i)=>p.parts[i].name.trim()||'Compound '+(i+1);
+const positive=x=>Number.isFinite(x)&&x>0;
+const finite=x=>Number.isFinite(x)&&x>=0;
+const display=x=>x!==0&&(x<0.00001||x>=1e8)?x.toExponential(4):fmt(x);
+const mass=x=>x>=1?display(x)+' mg':display(x*1000)+' mcg';
+function compute(p){
+ const values=p.parts.map(a=>Number(a.mg)),total=values.reduce((x,y)=>x+y,0),v=+p.sqVol,cap=+p.capacity;
+ if(!positive(total)||!values.every(positive))return {error:'Enter a positive amount in mg for each compound.'};
+ if(!positive(v)||!positive(total/v))return {error:'Enter a positive final volume.'};
+ const basis=p.basis==='total'?total:values[+p.basis];
+ if(!positive(basis))return {error:'Choose a compound or the full blend.'};
+ const conc=total/v,ans={total,conc,v,basis};
+ if(p.op==='conc')return ans;
+ if(p.op==='cost'){
+ if(!p.price||!finite(+p.price)||!finite(p.price/total)||!finite(p.price/v))return {error:'Enter a valid cost for one vial.'};
+ ans.cost=+p.price;if(!p.target)return ans;
+ }
+ const reverse=p.op==='reverse',wanted=+p.target/(p.targetUnit==='mg'?1:1000);
+ const fraction=reverse?(+p.markings/100)/v:wanted/basis;
+ if(!positive(fraction))return {error:reverse?'Enter positive U-100 markings.':'Enter a positive desired amount.'};
+ const ml=v*fraction,units=reverse?+p.markings:ml*100;
+ if(!positive(units)||!positive(ml)||!positive(total*fraction))return {error:'Check the entered values.'};
+ if(fraction>1+1e-12)return {error:'This exceeds the amount in one vial.'};
+ if(p.op!=='cost'&&units>cap+1e-10)return {error:display(units)+' units exceeds the selected '+cap+'-unit capacity.'};
+ return {...ans,ml,units,fraction,portion:total*fraction};
 }
-function toMcg(v,u){ return u==='mg' ? v*1000 : v; }
-function prettyDose(mcg){
-  return mcg>=1000 ? fmt(mcg/1000,4)+' mg' : fmt(mcg,2)+' mcg';
+function readForm(){
+ const p=states[mode].p;
+ props.forEach(k=>p[k]=$(k).value);
+ p.parts.forEach((a,i)=>{a.mg=$('mg'+i).value;a.name=$('component'+i)?.value||''});return p
 }
-function showErr(msg){
-  $('error').textContent=msg;
-  $('error').style.display='block';
-  $('results').classList.add('hidden');
+function options(p){
+ const b=$('basis');b.replaceChildren(new Option('Total blend','total'));
+ p.parts.forEach((a,i)=>b.add(new Option((i+1)+' · '+names(p,i),String(i))));
+ b.value=p.basis
 }
-function clearErr(){ $('error').style.display='none'; }
-
-function setMode(next){
-  mode=next;
-  $('singleBtn').classList.toggle('active',mode==='single');
-  $('blendBtn').classList.toggle('active',mode==='blend');
-  $('singleBtn').setAttribute('aria-pressed',String(mode==='single'));
-  $('blendBtn').setAttribute('aria-pressed',String(mode==='blend'));
-  $('singleFields').classList.toggle('hidden',mode!=='single');
-  $('blendFields').classList.toggle('hidden',mode!=='blend');
-  $('results').classList.add('hidden');
-  clearErr();
+function build(p){
+ $('parts').replaceChildren();
+ p.parts.forEach((a,i)=>{
+ const row=document.createElement('div');
+ if(mode==='blend'){
+ row.className='part';row.innerHTML='<label>Compound '+(i+1)+'<input id="component'+i+'" maxlength="60" placeholder="Name"></label><label>Amount (mg)'+num('mg'+i)+'</label><button aria-label="Remove compound '+(i+1)+'">×</button>';
+ row.querySelector('input').value=a.name;const remove=row.querySelector('button');remove.disabled=p.parts.length<=2;
+ remove.onclick=()=>{readForm();p.parts.splice(i,1);p.basis='total';p.target='';build(p)};
+ }else row.innerHTML='<label>Total in vial (mg)'+num('mg0')+'</label>';
+ $('parts').append(row);$('mg'+i).value=a.mg
+ });
+ options(p);props.forEach(k=>$(k).value=p[k]);updateOp(p)
 }
-$('singleBtn').onclick=()=>setMode('single');
-$('blendBtn').onclick=()=>setMode('blend');
-
-function renderCompounds(){
-  const list=$('compoundList');
-  list.innerHTML='';
-  compounds.forEach((c,i)=>{
-    const row=document.createElement('div');
-    row.className='compound-row';
-    row.innerHTML=`
-      <div>
-        <label for="compound-name-${i}">Compound ${i+1}</label>
-        <input id="compound-name-${i}" data-name="${i}" autocomplete="off" value="${safe(c.name)}" placeholder="Name">
-      </div>
-      <div>
-        <label for="compound-mg-${i}">Amount <small>mg</small></label>
-        <input id="compound-mg-${i}" data-mg="${i}" type="number" inputmode="decimal" min="0" step="any" value="${safe(c.mg)}" placeholder="10">
-      </div>
-      <button class="remove" data-remove="${i}" type="button" aria-label="Remove compound ${i+1}" ${compounds.length<=2 ? 'disabled' : ''}>×</button>`;
-    list.appendChild(row);
-  });
-
-  list.querySelectorAll('[data-name]').forEach(el=>{
-    el.oninput=e=>{
-      compounds[+e.target.dataset.name].name=e.target.value;
-      updateBasis();
-    }
-  });
-  list.querySelectorAll('[data-mg]').forEach(el=>{
-    el.oninput=e=>compounds[+e.target.dataset.mg].mg=e.target.value;
-  });
-  list.querySelectorAll('[data-remove]').forEach(el=>{
-    el.onclick=e=>{
-      if(compounds.length<=2) return;
-      const removed = Number(e.currentTarget.dataset.remove);
-      const basis = $('doseBasis').value;
-      compounds.splice(removed,1);
-      renderCompounds();
-      if(basis !== 'total'){
-        const index = basis ? Number(basis.slice(1)) : -1;
-        $('doseBasis').value = index === -1 || index === removed ? '' : 'c'+(index>removed ? index-1 : index);
-      }
-    }
-  });
-  updateBasis();
+function updateOp(p){
+ const blend=mode==='blend',cost=p.op==='cost',amount=p.op==='amount',rev=p.op==='reverse';
+ $('sqHeading').textContent=blend?'SubQ Blend':'SubQ Single';
+ $('nameCaption').textContent=blend?'Blend name':'Compound name';
+ $('blendOnly').hidden=!blend;$('basisBox').hidden=!amount&&!cost;$('capBox').hidden=!rev&&!amount;$('revBox').hidden=!rev;$('priceBox').hidden=!cost;$('amountBox').hidden=!amount&&!cost;
+ $('target').placeholder=cost?'Optional for portion cost':'—';
+ S.querySelectorAll('[data-op]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.op===p.op));refresh()
 }
-function updateBasis(){
-  const sel=$('doseBasis');
-  const old=sel.value;
-  sel.innerHTML='<option value="" disabled>Choose a basis</option><option value="total">Total blend</option>';
-  compounds.forEach((c,i)=>{
-    const o=document.createElement('option');
-    o.value='c'+i;
-    o.textContent=(c.name||`Compound ${i+1}`).trim() || `Compound ${i+1}`;
-    sel.appendChild(o);
-  });
-  if([...sel.options].some(o=>o.value===old)) sel.value=old;
+function switchMode(next){
+ mode=next;
+$('sqResults').hidden=mode==='nasal';$('nasalResults').hidden=mode!=='nasal';$('resultName').textContent=mode==='nasal'?'Nasal spray':mode==='single'?'SubQ single':'SubQ blend';
+
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+ S.hidden=mode==='nasal';$('nasalPage').hidden=!S.hidden;
+ if(S.hidden){draw();return}
+ states[mode]??={p:blank(mode)};build(states[mode].p)
 }
-$('addCompound').onclick=()=>{
-  compounds.push({name:`Compound ${compounds.length+1}`,mg:''});
-  renderCompounds();
-};
-renderCompounds();
-
-document.querySelectorAll('[data-water]').forEach(btn=>{
-  btn.onclick=()=>{$('waterMl').value=btn.dataset.water;}
-});
-
-$('calculate').onclick=()=>{
-  clearErr();
-
-  const water=Number($('waterMl').value);
-  const doseInput=Number($('doseVal').value);
-  const syringeCapacity=Number($('syringe').value);
-  const doseMcg=toMcg(doseInput,$('doseUnit').value);
-
-  if(!Number.isFinite(water)||!(water>0)) return showErr('Enter the solution volume.');
-  if(!Number.isFinite(doseInput)||!(doseInput>0)) return showErr('Enter the desired amount.');
-
-  let totalMg=0, basisMg=0, basisName='', values=[];
-
-  if(mode==='single'){
-    const mg=Number($('singleMg').value);
-    if(!Number.isFinite(mg)||!(mg>0)) return showErr('Enter the vial amount.');
-    const nm=$('singleName').value.trim() || 'Compound';
-    totalMg=basisMg=mg;
-    basisName=nm;
-    values=[{name:nm,mg}];
-  } else {
-    values=compounds.map((c,i)=>({
-      name:(c.name||`Compound ${i+1}`).trim() || `Compound ${i+1}`,
-      mg:Number(c.mg)
-    }));
-    if(values.length<2 || values.some(x=>!Number.isFinite(x.mg)||!(x.mg>0))){
-      return showErr('Enter the mg amount for every compound in the blend.');
-    }
-    totalMg=values.reduce((s,x)=>s+x.mg,0);
-    const basis=$('doseBasis').value;
-    if(!basis) return showErr('Choose which blend amount to use.');
-    if(basis==='total'){
-      basisMg=totalMg;
-      basisName='Total blend';
-    } else {
-      const idx=Number(basis.slice(1));
-      basisMg=values[idx].mg;
-      basisName=values[idx].name;
-    }
-  }
-
-  const basisConcMcgMl=(basisMg*1000)/water;
-  const volumeMl=doseMcg/basisConcMcgMl;
-  const drawUnits=volumeMl*100; // U-100 = 100 units per mL
-
-  if(drawUnits<=0 || !Number.isFinite(drawUnits)){
-    return showErr('Check the values entered.');
-  }
-  if(drawUnits>syringeCapacity+1e-10){
-    return showErr(`Result is ${fmt(drawUnits,2)} units, which is more than the selected ${syringeCapacity}-unit syringe can hold.`);
-  }
-
-  if(volumeMl>water) return showErr('Requested amount exceeds the total available amount.');
-  const totalConcMgMl=totalMg/water;
-  const fractionOfVial=volumeMl/water;
-  const dosesPerVial=1/fractionOfVial;
-
-  $('unitsDraw').textContent=fmt(drawUnits,2);
-  $('volumeMl').textContent=fmt(volumeMl,4)+' mL';
-  $('dosesPerVial').textContent=fmt(dosesPerVial,1);
-  $('concentration').textContent=fmt(totalConcMgMl,3)+' mg/mL';
-  $('syringeCap').textContent=syringeCapacity+' units';
-
-  if(mode==='blend'){
-    const box=$('blendBreakdown');
-    box.innerHTML='';
-    values.forEach(x=>{
-      const amountMcg=x.mg*1000*fractionOfVial;
-      const div=document.createElement('div');
-      div.className='item';
-      div.innerHTML=`<span>${safe(x.name)}</span><strong>${prettyDose(amountMcg)}</strong>`;
-      box.appendChild(div);
-    });
-    $('blendBreakdownWrap').classList.remove('hidden');
-  } else {
-    $('blendBreakdownWrap').classList.add('hidden');
-  }
-
-  $('mathBox').innerHTML=
-    `<b>${safe(basisName)} concentration</b><br>`+
-    `${fmt(basisMg,4)} mg × 1000 ÷ ${fmt(water,4)} mL = ${fmt(basisConcMcgMl,3)} mcg/mL<br><br>`+
-    `<b>Volume needed</b><br>`+
-    `${fmt(doseMcg,3)} mcg ÷ ${fmt(basisConcMcgMl,3)} mcg/mL = ${fmt(volumeMl,5)} mL<br><br>`+
-    `<b>U-100 conversion</b><br>`+
-    `${fmt(volumeMl,5)} mL × 100 units/mL = ${fmt(drawUnits,2)} units`;
-
-  $('results').classList.remove('hidden');
-  $('results').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+function refresh(){
+ if(mode==='nasal')return;
+ const p=readForm(),r=compute(p),box=$('answer'),blend=mode==='blend',money=x=>'$'+(x>0&&x<.01?display(x):x.toFixed(2));
+$('resultName').textContent=(p.sqName.trim()|| (blend?'SubQ blend':'SubQ single'))+' · '+({amount:'Amount',reverse:'Reverse',conc:'Concentration',cost:'Cost'})[p.op];
+box.replaceChildren();$('work').textContent='Complete the fields to see the calculation.';
+ const msg=(text,warn=false)=>{const el=document.createElement('p');el.textContent=text;if(warn)el.className='flagged';box.append(el)};
+ if([...S.querySelectorAll('input:invalid')].some(i=>!i.closest('[hidden]'))){msg('Correct the invalid entry before continuing.',true);return}
+ if(r.error){msg(r.error,!!(p.target||p.markings||p.price));return}
+ const grid=document.createElement('div');grid.className='sum';box.append(grid);
+ function stat(k,v){let cell=document.createElement('div');cell.innerHTML='<small></small><b></b>';cell.firstChild.textContent=k;cell.lastChild.textContent=v;grid.append(cell)}
+ const reverse=p.op==='reverse',cost=p.op==='cost';
+ let math=display(r.total)+' mg ÷ '+r.v+' mL = '+display(r.conc)+' mg/mL.';
+ if(cost){
+ stat('Cost per mg of total',money(r.cost/r.total));stat('Cost per mL',money(r.cost/r.v));
+ if(r.fraction)stat('Cost per portion',money(r.cost*r.fraction));
+ math+=' Divide vial cost by total mg or final mL.'+(r.fraction?' Portion cost = vial cost × '+display(r.fraction)+'.':'')
+ }else if(r.fraction){
+ stat(reverse?'Total amount':'U-100 markings',reverse?mass(r.portion):display(r.units)+' units');
+ stat('Volume',display(r.ml)+' mL');stat('Portions per vial',display(1/r.fraction));
+ if(!Number.isInteger(r.units)&&(+r.units.toFixed(9)===0||!Number.isInteger(+r.units.toFixed(9))))msg('Fractional result. Check the syringe graduations. No rounding to a marking has been applied.',true);
+ math+=reverse?' '+display(r.units)+' ÷ 100 = '+display(r.ml)+' mL. Multiply by total concentration.':' '+mass(r.basis*r.fraction)+' ÷ '+mass(r.basis)+' × '+r.v+' mL = '+display(r.ml)+' mL. Multiply by 100 for U-100 markings.'
+ }else stat('Total content',display(r.total)+' mg');
+ stat('Total concentration',display(r.conc)+' mg/mL');
+ if(blend){
+ if(r.fraction)msg('Basis · '+(reverse?'U-100 markings':p.basis==='total'?'Total blend':names(p,+p.basis)));
+ msg(r.fraction?'Contents per portion':'Concentration by compound');
+ p.parts.forEach((a,i)=>{const row=document.createElement('div');row.className='breakdown';row.innerHTML='<span></span><b></b>';row.firstChild.textContent=names(p,i);row.lastChild.textContent=r.fraction?mass(a.mg*r.fraction):display(a.mg/r.v)+' mg/mL';box.append(row)});
+ if(r.fraction)math+=' Each component contributes '+display(r.fraction*100)+'% of its vial content.'
+ }
+ $('work').textContent=math;
+ }
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>switchMode(b.dataset.mode));
+S.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{const p=readForm();p.op=b.dataset.op;updateOp(p)});
+S.querySelectorAll('[data-vol]').forEach(b=>b.onclick=e=>{e.preventDefault();$('sqVol').value=b.dataset.vol;refresh()});
+$('resetSq').onclick=()=>{delete states[mode];switchMode(mode)};
+$('addPart').onclick=()=>{const p=readForm();p.parts.push({name:'',mg:''});build(p)};
+S.oninput=e=>{
+ if(e.target.id==='targetUnit'||e.target.id==='basis')$('target').value='';
+ if(e.target.id.startsWith('component'))options(readForm());refresh()
 };
 
-$('showMath').onclick=()=>{
-  const b=$('mathBox');
-  const open=b.style.display==='block';
-  b.style.display=open?'none':'block';
-  $('showMath').setAttribute('aria-expanded',String(!open));
-  $('showMath').textContent=open?'Show my math':'Hide my math';
-};
+$('calculate').onclick=()=>{refresh();jump()};
+switchMode('single');
+})();
 
-$('reset').onclick=()=>{
-  setMode('single');
-  $('singleName').value='';
-  $('singleMg').value='';
-  $('waterMl').value='';
-  $('doseVal').value='';
-  $('doseUnit').value='mcg';
-  $('syringe').value='100';
-  compounds=[
-    {name:'Compound 1',mg:''},
-    {name:'Compound 2',mg:''}
-  ];
-  renderCompounds();
-  $('doseBasis').value='total';
-  $('results').classList.add('hidden');
-  $('mathBox').style.display='none';
-  $('showMath').setAttribute('aria-expanded','false');
-  $('showMath').textContent='Show my math';
-  clearErr();
-  window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-};
-
-// Hide outdated results whenever inputs change.
-function invalidate(){ $('results').classList.add('hidden'); clearErr(); }
-document.addEventListener('input',invalidate);
-document.addEventListener('change',invalidate);
-document.addEventListener('click',e=>{if(e.target.closest('[data-water],[data-remove],#addCompound')) invalidate();});
-if(/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator){
-  navigator.serviceWorker.register('sw.js').catch(()=>{});
-}
-</script>
-<script src="entry-cue.js"></script>
-</body>
-</html>
+if(/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
