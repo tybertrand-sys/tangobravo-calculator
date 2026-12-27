@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+<radialGradient id="bg"><stop stop-color="#0c76d6"/><stop offset=".7" stop-color="#062854"/><stop offset="1" stop-color="#030811"/></radialGradient>
+<linearGradient id="edge" x2=".25" y2="1"><stop stop-color="white"/><stop offset=".23" stop-color="#778598"/><stop offset=".43" stop-color="#f3faff"/><stop offset=".56" stop-color="#536480"/><stop offset=".8" stop-color="#bbc9d9"/><stop offset="1" stop-color="#f6fcff"/></linearGradient>
+<linearGradient id="chrome" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".42" stop-color="#c1d4ea"/><stop offset=".49" stop-color="#7186a2"/><stop offset=".51" stop-color="#fafcff"/><stop offset="1" stop-color="#a4bdd7"/></linearGradient>
+<linearGradient id="key" x2="0" y2="1"><stop stop-color="#148bff"/><stop offset="1" stop-color="#0036a4"/></linearGradient>
+<rect id="button" width="132" height="79" rx="17" fill="url(#key)" stroke="#57caff" stroke-width="3"/>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<g id="device">
+<rect x="83" y="44" width="346" height="424" rx="55" fill="url(#edge)" stroke="#39acff" stroke-width="5"/>
+<rect x="98" y="59" width="316" height="394" rx="42" fill="#070c17" stroke="#111928" stroke-width="5"/>
+<rect x="115" y="78" width="282" height="157" rx="20" fill="#03060b" stroke="#297cce" stroke-width="4"/>
+<g fill="url(#chrome)" fill-rule="evenodd" stroke="#c3e0ff" stroke-width="1.5">
+<path d="M135 95 Q191 105 247 95 L247 137 H233 L224 120 L208 121 V146 L215 155 L208 164 V189 L227 195 V216 Q191 208 155 216 V195 L174 189 V164 L167 155 L174 146 V121 L158 120 L149 137 H135 Z"/>
+<path d="M255 95 Q281 101 347 96 L371 111 V139 L356 153 L375 167 V198 L351 216 Q287 210 255 216 V198 L269 191 V164 L262 155 L269 146 V120 L255 113Z M301 118 H331 L339 124 V138 L330 145 H301Z M301 165 H332 L342 172 V187 L334 193 H301Z"/>
+</g>
+<path fill="#0b1e36" d="M191 141L197 155L191 169L185 155Z M285 142L291 155L285 168L279 155Z"/>
+<use href="#button" x="115" y="252"/><use href="#button" x="265" y="252"/><use href="#button" x="115" y="348"/><use href="#button" x="265" y="348"/>
+<path d="M158 292H204M181 269V315M308 292H354M164 371L198 405M164 405L198 371M308 376H354M308 400H354" stroke="white" stroke-width="13" stroke-linecap="round"/>
+</g></svg>
