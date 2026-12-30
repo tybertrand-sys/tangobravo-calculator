@@ -69,7 +69,7 @@ h1,h2{font-size:23px}.line{margin:9px 0}.well{max-width:370px;margin:0 auto 14px
 <div class="layout"><section class="inputs"><div id="modes" aria-label="Calculator type"><button data-mode="single">SubQ Single</button><button data-mode="blend">SubQ Blend</button><button data-mode="nasal">Nasal</button></div>
 <div id="solution"></div><div id="nasalPage" hidden><div class="line"><h1>Nasal calculator</h1><button id="clear" class="link">Clear</button></div>
 <label class="slot"><span id="caption">Total amount</span><input type="number" inputmode="decimal" step="any" id="mass" placeholder="—"><select id="unit" aria-label="Product label unit"><option>mg</option><option>mcg</option><option>IU</option><option>IU/mL</option></select></label>
-<p hidden id="iuNote">Enter the total international units (IU) printed on the product label. U-100 syringe markings measure volume. No mass conversion is applied.</p><label class="slot"><span>Final volume</span><input type="number" inputmode="decimal" step="any" id="vol" placeholder="—"><span class="ml">mL</span></label>
+<p hidden id="iuNote">Enter the total international units (IU) printed on the product label. U-100 syringe markings measure volume. No mass conversion is applied.</p><label class="slot"><span>Total Liquid After Mixing (mL)</span><input type="number" inputmode="decimal" step="any" id="vol" placeholder="—"><span class="ml">mL</span></label>
 <label class="slot"><span>Pump output</span><input type="number" inputmode="decimal" step="any" id="pump" placeholder="Optional"><select id="pu" aria-label="Pump unit"><option>mL</option><option>µL</option></select></label>
 
 <button class="primary" id="sprayCalc">Calculate</button></div></section>
@@ -114,7 +114,7 @@ S.innerHTML=`
 <label><span id="nameCaption">Compound name</span><input id="sqName" maxlength="80" placeholder="Optional"></label>
 <div id="parts"></div>
 <div id="blendOnly"><button id="addPart" class="link">+ Add compound</button><label id="basisBox">Calculate from<select id="basis"></select></label></div>
-<div class="pair"><label>Final volume (mL)${num('sqVol')}<div class="presets">${[1,2,3].map(n=>'<button type="button" data-vol="'+n+'">'+n+' mL</button>').join('')}</div></label>
+<div class="pair"><label>Total Liquid After Mixing (mL)${num('sqVol')}<div class="presets">${[1,2,3].map(n=>'<button type="button" data-vol="'+n+'">'+n+' mL</button>').join('')}</div></label>
 <label id="capBox">U-100 syringe<select id="capacity"><option value="100">100 units · 1 mL</option><option value="50">50 units · 0.5 mL</option><option value="30">30 units · 0.3 mL</option></select></label>
 <label id="priceBox">Vial cost (USD)${num('price','0.00')}</label></div>
 <label id="amountBox">Desired amount<div class="row">${num('target')}<select id="targetUnit" aria-label="Amount unit"><option>mcg</option><option>mg</option></select></div></label>
