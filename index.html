@@ -62,6 +62,9 @@ p{line-height:1.45;overflow-wrap:anywhere;margin:12px 0}
 #modes button{font-size:14px}.pair select{padding-inline:5px}
 h1,h2{font-size:23px}.line{margin:9px 0}.well{max-width:370px;margin:0 auto 14px}
 }
+.quick-links{display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,390px);margin:20px auto 0;padding:15px 10px;background:linear-gradient(115deg,#18283a,#0b121e);border:1px solid #3976a9;border-radius:14px;color:#eef5ff;text-decoration:none;font-size:17px;font-weight:700;text-align:center}
+.quick-links span{color:var(--blue);font-size:21px;line-height:1}
+.quick-links:is(:hover,:focus-visible){outline:2px solid var(--blue);outline-offset:2px;background:#153251}
 </style></head><body>
 <main class="app">
 <header><img src="tb-shield.webp" width="709" height="475" alt="TangoBravo · Unbroken. Unbowed. Undefeated."><div><h1>Calculator</h1><p>SubQ Single &nbsp; / &nbsp; SubQ Blend &nbsp; / &nbsp; Nasal</p></div></header>
@@ -83,7 +86,8 @@ h1,h2{font-size:23px}.line{margin:9px 0}.well{max-width:370px;margin:0 auto 14px
 <button id="back" class="link">Back to inputs ↑</button>
 </section>
 </div></div>
-<p class="foot">Arithmetic only. This tool cannot verify formulation safety or recommend a dose or protocol.</p></main>
+<p class="foot">Arithmetic only. This tool cannot verify formulation safety or recommend a dose or protocol.</p><a class="quick-links" href="https://tangobravo.jubilantpage6.chatgpt.site/" target="_blank" rel="noopener noreferrer">TangoBravo Quick Links <span aria-hidden="true">↗</span></a>
+</main>
 <script>
 const $=id=>document.getElementById(id);
 function jump(){$('results').focus({preventScroll:true});$('results').scrollIntoView({block:'nearest'})}
